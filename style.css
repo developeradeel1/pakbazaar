@@ -101,3 +101,5 @@ footer{margin-top:auto}
 .acc{display:flex;justify-content:space-between;width:100%;background:none;border:0;font-size:16px;font-weight:700;text-transform:uppercase;color:#555;padding:8px 0;cursor:pointer}.acc-box{flex-direction:column;gap:14px;padding-left:8px}
 
 .btn,button.btn{border-radius:8px!important;white-space:nowrap}
+
+.grid{align-items:stretch}.card{display:flex;flex-direction:column;height:100%}.card h3{min-height:52px}.card .btn{margin-top:auto}
