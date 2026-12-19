@@ -105,7 +105,7 @@ const SB_KEY='sb_publishable_ltCQR2Dox4IVBdBlYTI-ew_wIs9iPLt';
 async function sbAuth(path,body){let r=await fetch(SB_URL+'/auth/v1/'+path,{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});let d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.msg||d.message||d.error_description||'Something went wrong. Please try again.');return d}
 document.addEventListener('submit',async e=>{
  let f=e.target;if(!f.querySelector('input[type=password]'))return;
- let em=f.querySelector('input[type=email]'),pw=f.querySelector('input[type=password]'),nm=f.querySelector('input:not([type=email]):not([type=password])');
+ let em=f.querySelector('input[type=email]'),pw=f.querySelector('input[type=password]'),nm=f.querySelector('input[type=text],input:not([type])');
  if(!em||!em.value.trim()||!pw.value.trim())return; // validation handler shows error
  e.preventDefault();e.stopImmediatePropagation();
  let err=document.getElementById('err')||document.getElementById('loginerr');
