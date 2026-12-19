@@ -1,0 +1,33 @@
+name: Extract update
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract archive
+        run: |
+          set -e
+          rm -rf /tmp/site && mkdir -p /tmp/site
+          unzip -o pakbazaar-update.zip -d /tmp/site
+          find /tmp/site -type f | sort
+          src=/tmp/site
+          if [ ! -f /tmp/site/app.js ]; then
+            inner=$(find /tmp/site -mindepth 2 -maxdepth 2 -name app.js | head -n 1)
+            if [ -n "$inner" ]; then src=$(dirname "$inner"); fi
+          fi
+          echo "Source: $src"
+          cp -a "$src"/. .
+          rm -f pakbazaar-update.zip
+          ls -la
+          test -f app.js && test -f style.css && test -f login.html && test -f login/index.html
+      - name: Commit updated files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git commit -m "Update PakBazaar login and menu files"
+          git push
