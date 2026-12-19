@@ -96,6 +96,21 @@ document.addEventListener('submit',e=>{
   e.preventDefault();e.stopImmediatePropagation();
   let err=document.getElementById('loginerr');
   if(!err){err=document.createElement('div');err.id='loginerr';err.style.cssText='background:#fdecec;color:#b91c1c;border:1px solid #f5c2c2;padding:12px;margin:12px 0';f.prepend(err)}
-  err.textContent='Please enter a valid email and password.';
+  err.textContent='Please enter email and password first.';
  }
+},true);
+
+const SB_URL='https://xvqayfgapssudpihytrq.supabase.co';
+const SB_KEY='sb_publishable_ltCQR2Dox4IVBdBlYTI-ew_wIs9iPLt';
+async function sbAuth(path,body){let r=await fetch(SB_URL+'/auth/v1/'+path,{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});let d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.msg||d.message||d.error_description||'Something went wrong. Please try again.');return d}
+document.addEventListener('submit',async e=>{
+ let f=e.target;if(!f.querySelector('input[type=password]'))return;
+ let em=f.querySelector('input[type=email]'),pw=f.querySelector('input[type=password]'),nm=f.querySelector('input:not([type=email]):not([type=password])');
+ if(!em||!em.value.trim()||!pw.value.trim())return; // validation handler shows error
+ e.preventDefault();e.stopImmediatePropagation();
+ let err=document.getElementById('err')||document.getElementById('loginerr');
+ try{
+  if(nm){await sbAuth('signup',{email:em.value.trim(),password:pw.value,data:{full_name:nm.value.trim()}});showToast('Account created successfully');setTimeout(()=>location.href='/login',1200)}
+  else{let d=await sbAuth('token?grant_type=password',{email:em.value.trim(),password:pw.value});localStorage.sb_token=d.access_token;localStorage.sb_email=em.value.trim();showToast('Welcome back');setTimeout(()=>location.href='/account',1000)}
+ }catch(x){if(err){err.style.display='block';err.textContent=x.message}else showToast(x.message)}
 },true);
