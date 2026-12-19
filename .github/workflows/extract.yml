@@ -11,7 +11,7 @@ jobs:
         run: |
           set -e
           rm -rf /tmp/site && mkdir -p /tmp/site
-          unzip -o pakbazaar-update2.zip -d /tmp/site
+          unzip -o pakbazaar-update3.zip -d /tmp/site
           find /tmp/site -type f | sort
           src=/tmp/site
           if [ ! -f /tmp/site/app.js ]; then
@@ -20,7 +20,7 @@ jobs:
           fi
           echo "Source: $src"
           cp -a "$src"/. .
-          rm -f pakbazaar-update2.zip
+          rm -f pakbazaar-update3.zip
           python3 - <<'PY'
           import pathlib
           tag = '<script src="/app.js?v=1797624952"></script>'
@@ -33,12 +33,12 @@ jobs:
                       p.write_text(s)
                   print(name, '/app.js' in p.read_text())
           PY
-          test -f app.js
+          test -f app.js && test -f style.css
       - name: Commit updated files
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           git status --short
-          git commit -m "Update PakBazaar Supabase auth files"
+          git commit -m "Apply PakBazaar Google Sans font fix to all pages"
           git push
