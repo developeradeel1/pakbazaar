@@ -103,3 +103,5 @@ footer{margin-top:auto}
 .btn,button.btn{border-radius:8px!important;white-space:nowrap}
 
 .grid{align-items:stretch}.card{display:flex;flex-direction:column;height:100%}.card h3{min-height:52px}.card .btn{margin-top:auto}
+
+.card .in{display:flex;flex-direction:column;flex:1}.card .price{margin-bottom:12px}
