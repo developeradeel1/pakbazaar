@@ -99,3 +99,5 @@ footer{margin-top:auto}
 .chk{display:flex;gap:10px;align-items:center;margin:12px 0}.chk input{width:auto!important}.ship{display:flex;justify-content:space-between;border:1px solid #14532d;background:#eef6f0;padding:16px;border-radius:12px}
 
 .acc{display:flex;justify-content:space-between;width:100%;background:none;border:0;font-size:16px;font-weight:700;text-transform:uppercase;color:#555;padding:8px 0;cursor:pointer}.acc-box{flex-direction:column;gap:14px;padding-left:8px}
+
+.btn,button.btn{border-radius:8px!important;white-space:nowrap}
