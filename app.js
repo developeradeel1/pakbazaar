@@ -110,7 +110,12 @@ document.addEventListener('submit',async e=>{
  e.preventDefault();e.stopImmediatePropagation();
  let err=document.getElementById('err')||document.getElementById('loginerr');
  try{
-  if(location.pathname.includes('signup')){await sbAuth('signup',{email:em.value.trim(),password:pw.value,data:{full_name:nm.value.trim()}});showToast('Account created successfully');setTimeout(()=>location.href='/login',1200)}
+  if(location.pathname.includes('signup')){await sbAuth('signup',{email:em.value.trim(),password:pw.value,data:{full_name:nm.value.trim()}});localStorage.otp_email=em.value.trim();localStorage.otp_type='signup';showToast('Verification code sent');setTimeout(()=>location.href='/otp',1000)}
   else{let d=await sbAuth('token?grant_type=password',{email:em.value.trim(),password:pw.value});localStorage.sb_token=d.access_token;localStorage.sb_email=em.value.trim();showToast('Welcome back');setTimeout(()=>location.href='/account',1000)}
  }catch(x){if(err){err.style.display='block';err.textContent=x.message}else showToast(x.message)}
 },true);
+// OTP verify + forgot password
+async function sbOtp(email,token,type){return sbAuth('verify',{email,token,type})}
+document.addEventListener('click',async e=>{
+ if(e.target.id=='forgotlink'){e.preventDefault();let em=document.querySelector('input[type=email]');if(!em.value.trim()){showToast('Please enter email first');return}try{await sbAuth('recover',{email:em.value.trim()});localStorage.otp_email=em.value.trim();localStorage.otp_type='recovery';location.href='/otp'}catch(x){showToast(x.message)}}
+});
