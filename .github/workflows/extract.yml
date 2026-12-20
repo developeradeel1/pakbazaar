@@ -1,0 +1,33 @@
+name: Extract update
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract and commit
+        run: |
+          set -e
+          rm -rf /tmp/site && mkdir -p /tmp/site
+          unzip -o pakbazaar-update23.zip -d /tmp/site
+          find /tmp/site -type f | head -n 100
+          SRC=/tmp/site
+          if [ ! -e "$SRC/account" ] && [ ! -e "$SRC/app.js" ] && [ ! -e "$SRC/checkout.html" ]; then
+            FOUND=$(find /tmp/site -maxdepth 2 -name app.js -o -maxdepth 2 -name checkout.html | head -n 1)
+            if [ -n "$FOUND" ]; then SRC=$(dirname "$FOUND"); fi
+          fi
+          cp -a "$SRC"/. .
+          rm -f pakbazaar-update23.zip
+          rm -rf account/delete
+          for f in $(find account -name '*.html' 2>/dev/null) account.html otp.html otp/index.html login.html login/index.html signup.html signup/index.html; do
+            if [ -f "$f" ] && ! grep -q '/app.js' "$f"; then
+              sed -i 's|</body>|<script src="/app.js?v=1797624952"></script></body>|' "$f"
+            fi
+          done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Apply order fix" || echo "No changes"
+          git push
