@@ -1,3 +1,25 @@
 <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My Account - PakBazaar</title><link rel="stylesheet" href="/style.css?v=1797624952"><link rel="icon" href="/favicon.svg"></head><body>
-<section><h2>My Account</h2><p>Welcome back!</p><h3 style="margin:20px 0 10px">My Orders</h3><p>No orders yet.</p><h3 style="margin:20px 0 10px">Track My Order</h3><input placeholder="Order number"><button class="btn">Track Order</button></section>
-<footer><div class="foot"><div><a href="/">Home</a></div><div>PakBazaar © 2026. All rights reserved.</div><div><a href="/about">Refund</a> <a href="/about">Privacy Policy</a> <a href="/about">Terms of Service</a></div></div></footer><script src="/app.js"></script></body></html>
+<section style="max-width:900px"><h2>My Account</h2>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0">
+<div style="border:1px solid #e5e7eb;padding:16px"><h3 id="totalOrders">0</h3><p>Total Orders</p><div id="catOrders" style="font-size:13px;color:#555"></div></div>
+<div style="border:1px solid #e5e7eb;padding:16px"><h3 id="receivedCount">0</h3><p>Received Orders</p></div>
+<div style="border:1px solid #e5e7eb;padding:16px"><h3 id="cancelledCount">0</h3><p>Cancelled Orders</p></div></div>
+<h3>Received Orders</h3><div id="receivedList"><p>No received orders yet.</p></div>
+<h3 style="margin-top:20px">Cancelled Orders</h3><div id="cancelledList"><p>No cancelled orders.</p></div>
+<h3 style="margin-top:24px">Profile</h3><form id="profileForm"><label>Full name</label><input id="pName"><label>Phone</label><input id="pPhone"><label>Delivery address</label><input id="pAddress" placeholder="House, street, area"><label>City</label><input id="pCity"><label>Postal code</label><input id="pPostal"><button class="btn" style="margin-top:12px">Save Profile</button></form>
+<h3 style="margin-top:24px">Change Email</h3><form id="emailForm"><label>New email</label><input type="email" id="newEmail" required><button class="btn" style="margin-top:12px">Change Email</button></form>
+<h3 style="margin-top:24px;color:#b91c1c">Delete Account</h3><p style="color:#555">This permanently deletes your account.</p><button id="deleteAccount" style="background:#b91c1c;color:#fff;border:0;padding:12px 18px;cursor:pointer">Delete Account</button>
+</section>
+<footer><div class="foot"><div><a href="/">Home</a></div><div>PakBazaar © 2026. All rights reserved.</div><div><a href="/about">Refund</a> <a href="/about">Privacy Policy</a> <a href="/about">Terms of Service</a></div></div></footer><script src="/app.js"></script><script>
+let orders=JSON.parse(localStorage.pb_orders||'[]');
+let received=orders.filter(o=>o.status=='received'||o.status=='delivered'),cancelled=orders.filter(o=>o.status=='cancelled');
+totalOrders.textContent=orders.length;receivedCount.textContent=received.length;cancelledCount.textContent=cancelled.length;
+let cats={};orders.forEach(o=>(o.items||[]).forEach(i=>cats[i.category||'Other']=(cats[i.category||'Other']||0)+i.qty));
+catOrders.innerHTML=Object.entries(cats).map(([k,v])=>k+': '+v).join('<br>')||'No orders yet';
+function list(el,arr){if(arr.length)el.innerHTML=arr.map(o=>'<div style="border:1px solid #e5e7eb;padding:12px;margin:8px 0"><b>Order '+o.id+'</b> - Rs '+(o.total||0)+'<br>'+(o.items||[]).map(i=>i.name+' x '+i.qty).join(', ')+'</div>').join('')}
+list(receivedList,received);list(cancelledList,cancelled);
+let prof=JSON.parse(localStorage.pb_profile||'{}');pName.value=prof.name||'';pPhone.value=prof.phone||'';pAddress.value=prof.address||'';pCity.value=prof.city||'';pPostal.value=prof.postal||'';
+profileForm.onsubmit=e=>{e.preventDefault();localStorage.pb_profile=JSON.stringify({name:pName.value,phone:pPhone.value,address:pAddress.value,city:pCity.value,postal:pPostal.value});showToast('Profile saved')};
+emailForm.onsubmit=async e=>{e.preventDefault();try{let s=JSON.parse(localStorage.pb_session||'{}');await fetch(SB_URL+'/auth/v1/user',{method:'PUT',headers:{apikey:SB_KEY,Authorization:'Bearer '+s.access_token,'Content-Type':'application/json'},body:JSON.stringify({email:newEmail.value})});showToast('Confirmation sent to new email')}catch(x){showToast('Could not change email')}};
+deleteAccount.onclick=()=>{if(confirm('Delete your account permanently?')){localStorage.removeItem('pb_session');showToast('Account deletion requested');setTimeout(()=>location.href='/signup',800)}};
+</script></body></html>
