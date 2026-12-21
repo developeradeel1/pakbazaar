@@ -119,3 +119,6 @@ async function sbOtp(email,token,type){return sbAuth('verify',{email,token,type}
 document.addEventListener('click',async e=>{
  if(e.target.id=='forgotlink'){e.preventDefault();let em=document.querySelector('input[type=email]');if(!em.value.trim()){showToast('Please enter email first');return}try{await sbAuth('recover',{email:em.value.trim()});localStorage.otp_time=Date.now();localStorage.otp_email=em.value.trim();localStorage.otp_type='recovery';location.href='/otp'}catch(x){showToast(x.message)}}
 });
+
+// loginSpin animation
+document.addEventListener('submit',async e=>{if(!location.pathname.includes('login'))return;let b=e.target.querySelector('button');if(!b)return;let old=b.textContent;b.innerHTML='<span style="display:inline-block;width:18px;height:18px;border:3px solid #fff;border-top-color:transparent;border-radius:50%;animation:pbSpin .7s linear infinite"></span>';let st=document.createElement('style');st.textContent='@keyframes pbSpin{to{transform:rotate(360deg)}}';document.head.append(st);setTimeout(()=>{if(document.querySelector('#err')&&document.querySelector('#err').style.display!='none')b.textContent=old;else b.innerHTML='✓'},1800)});
