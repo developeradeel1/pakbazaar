@@ -3,7 +3,7 @@
 let orders=JSON.parse(localStorage.pb_orders||'[]');
 let received=orders.filter(o=>o.status=='received'||o.status=='delivered'),cancelled=orders.filter(o=>o.status=='cancelled');
 let _set=(id,v)=>{let e=document.getElementById(id);if(e)e.textContent=v};_set('totalOrders',orders.length);_set('receivedCount',received.length);_set('cancelledCount',cancelled.length);
-let cats={};orders.forEach(o=>(o.items||[]).forEach(i=>cats[i.category||'Other']=(cats[i.category||'Other']||0)+i.qty));
+let cats={};orders.forEach(o=>(o.items||[]).forEach(i=>cats[i.category||'Other']=(cats[i.category||'Other']||0)+(+i.qty||+i.quantity||1)));
 let _cat=document.getElementById('catOrders');if(_cat)_cat.innerHTML=Object.entries(cats).map(([k,v])=>k+': '+v).join('<br>')||'No orders yet';
 function list(el,arr){if(el&&arr.length)el.innerHTML=arr.map(o=>'<div style="border:1px solid #e5e7eb;padding:12px;margin:8px 0"><b>Order '+o.id+'</b> - Rs '+(o.total||0)+'<br>'+(o.items||[]).map(i=>i.name+' x '+i.qty).join(', ')+'</div>').join('')}
 list(document.getElementById('receivedList'),received);list(document.getElementById('cancelledList'),cancelled);
