@@ -169,3 +169,6 @@ button.btn:disabled{opacity:.75;cursor:wait}
 
 /* update46: required field star */
 .req-star{color:#b91c1c;font-weight:700;margin-left:3px}
+
+.field-error{color:#b91c1c;font-size:13px;line-height:1.4;margin:-6px 0 12px}
+input.field-invalid,textarea.field-invalid,select.field-invalid{border-color:#b91c1c!important;outline-color:rgba(185,28,28,.25)!important}
