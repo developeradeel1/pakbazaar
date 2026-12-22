@@ -11,30 +11,30 @@ jobs:
       - name: Extract update
         run: |
           rm -rf /tmp/site && mkdir -p /tmp/site
-          unzip -l pakbazaar-update62.zip
-          unzip -o pakbazaar-update62.zip -d /tmp/site
+          unzip -l pakbazaar-update63.zip
+          unzip -o pakbazaar-update63.zip -d /tmp/site
           SRC=/tmp/site
           if [ ! -f "$SRC/app.js" ] && [ ! -f "$SRC/index.html" ] && [ ! -f "$SRC/style.css" ]; then
             FOUND=$(find /tmp/site -maxdepth 3 \( -name app.js -o -name index.html \) | head -n 1)
             SRC=$(dirname "$FOUND")
           fi
           cp -a "$SRC"/. .
-          rm -f pakbazaar-update62.zip pakbazaar-update61.zip
+          rm -f pakbazaar-update63.zip pakbazaar-update62.zip pakbazaar-update61.zip
           for f in login.html login/index.html signup.html signup/index.html otp.html otp/index.html account.html account/index.html; do
-            if [ -f "$f" ] && ! grep -q 'app.js?v=2026122262' "$f"; then
+            if [ -f "$f" ] && ! grep -q 'app.js?v=2026122263' "$f"; then
               sed -i -E 's|<script src="/app.js(\?v=[^"]*)?"></script>||g' "$f"
-              sed -i 's|</body>|<script src="/app.js?v=2026122262"></script></body>|' "$f"
+              sed -i 's|</body>|<script src="/app.js?v=2026122263"></script></body>|' "$f"
             fi
           done
           find account -name '*.html' -type f 2>/dev/null | while read f; do
-            if ! grep -q 'app.js?v=2026122262' "$f"; then
+            if ! grep -q 'app.js?v=2026122263' "$f"; then
               sed -i -E 's|<script src="/app.js(\?v=[^"]*)?"></script>||g' "$f"
-              sed -i 's|</body>|<script src="/app.js?v=2026122262"></script></body>|' "$f"
+              sed -i 's|</body>|<script src="/app.js?v=2026122263"></script></body>|' "$f"
             fi
           done
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           git status --short
-          git commit -m "Apply PakBazaar update62" || echo "nothing to commit"
+          git commit -m "Apply PakBazaar update63" || echo "nothing to commit"
           git push
