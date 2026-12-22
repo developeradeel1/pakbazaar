@@ -663,3 +663,25 @@ function pbDeleteAccount(){
   }catch(x){pbBusy(b,false);pbEmailModalErr(inp,/invalid email or password|invalid login/i.test(x.message)?'Current password is incorrect.':x.message);inp.focus()}
  };
 }
+
+
+/* update65: empty cart = no checkout button; adding a product opens the side cart drawer */
+function pbSyncCheckoutBtn(){
+ var has=cartItems().length>0;
+ document.querySelectorAll('a.btn[href="/checkout"]').forEach(function(a){a.style.display=has?'':'none'});
+}
+const _rac65=renderAllCart;
+renderAllCart=function(){_rac65();pbSyncCheckoutBtn()};
+openCart=function(){
+ let d=document.getElementById('cartdrawer');
+ if(!d){d=document.createElement('div');d.id='cartdrawer';d.className='drawer right';document.body.appendChild(d)}
+ d.innerHTML='<button class="close" onclick="document.getElementById(\'cartdrawer\').classList.remove(\'open\')">✕</button><h3>Your Cart</h3><div id="cartlist"></div><h4 id="carttotal"></h4>'
+  +(cartItems().length?'<a class="btn" href="/checkout" style="text-align:center">Check out</a>':'')
+  +'<a href="/cart" style="text-align:center">View cart</a>';
+ renderAllCart();d.classList.add('open');
+};
+add=function(i){
+ let c=JSON.parse(localStorage.cart||'[]');c.push(i);localStorage.cart=JSON.stringify(c);
+ updateCount();openCart();
+};
+if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',pbSyncCheckoutBtn);else pbSyncCheckoutBtn();
