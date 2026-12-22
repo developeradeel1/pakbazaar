@@ -202,3 +202,19 @@ function pbInit40(){
  }
 }
 if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(pbInit40,0));else setTimeout(pbInit40,0);
+
+
+/* update45: confirm password validation */
+function pbInit45(){
+ let f=document.getElementById('signupform');if(!f||f.dataset.pb45)return;f.dataset.pb45=1;
+ f.addEventListener('submit',function(e){
+  let pw=document.getElementById('pw'),pw2=document.getElementById('pw2');
+  if(pw&&pw2&&pw.value&&pw2.value&&pw.value!==pw2.value){
+   e.preventDefault();e.stopImmediatePropagation();
+   let err=document.getElementById('err');
+   if(err){err.textContent='Passwords do not match. Please enter the same password in both fields.';err.style.display='block'}
+   pw2.focus();
+  }
+ },true);
+}
+if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',pbInit45);else pbInit45();
