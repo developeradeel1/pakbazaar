@@ -236,3 +236,24 @@ body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 body>section{flex:1 0 auto;margin-bottom:0}
 body>section:only-of-type{min-height:60dvh}
 body>footer{margin-top:auto;flex-shrink:0}
+
+/* update59: delete confirmation modal (site design, blur backdrop) */
+.pb-delete-modal{max-width:400px}
+.pb-delete-msg{color:#444;margin:0 0 22px;line-height:1.6}
+.pb-delete-actions{display:flex;gap:10px}
+.pb-delete-actions .btn{flex:1;margin-top:0}
+.pb-delete-cancel{background:#fff!important;color:#111!important;border:1px solid #d1d5db!important}
+.pb-delete-confirm{background:#b91c1c!important;color:#fff!important;border:1px solid #b91c1c!important}
+@media(max-width:420px){.pb-delete-actions{flex-direction:column-reverse}}
+
+/* update60: icon font definition + svg eye/trash (no ligature text) */
+.material-symbols-outlined{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:24px;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;word-wrap:normal;direction:ltr;-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;overflow:hidden;max-width:1em;vertical-align:middle}
+.head-icons .material-symbols-outlined{font-size:26px}
+.pb-acc-menu .material-symbols-outlined{font-size:20px}
+.pb-dd-opt .material-symbols-outlined,.pb-dd-arrow{font-size:20px}
+.pb-eye-btn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;color:#555}
+.pb-eye-btn .pb-eye-icon{display:block;width:24px;height:24px}
+.pb-eye-btn .pb-eye-slash{display:none}
+.pb-eye-btn.off .pb-eye-slash{display:block}
+.pb-delete-address,.pb-delete-btn{display:inline-flex;align-items:center;gap:8px}
+.pb-trash-icon{display:block;width:20px;height:20px;flex:none}

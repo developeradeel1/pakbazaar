@@ -169,7 +169,7 @@ function pbInit37(){
 if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(pbInit37,0));else setTimeout(pbInit37,0);
 
 /* update39 */
-function pbInit39(){localStorage.removeItem('pb_coupon');document.querySelectorAll('a[href="/account/coupons"]').forEach(e=>e.remove());if(location.pathname.includes('checkout')&&!cartItems().length){let f=document.querySelector('form');if(f){let b=[...f.querySelectorAll('button')].find(x=>x.textContent.includes('Complete'));if(b){b.disabled=true;b.textContent='Your cart is empty'}let m=document.createElement('p');m.innerHTML='Your cart is empty. <a href="/collection">Shop all products</a>';f.prepend(m)}}}
+function pbInit39(){localStorage.removeItem('pb_coupon');/* update62: Coupons option back in account menu */if(location.pathname.includes('checkout')&&!cartItems().length){let f=document.querySelector('form');if(f){let b=[...f.querySelectorAll('button')].find(x=>x.textContent.includes('Complete'));if(b){b.disabled=true;b.textContent='Your cart is empty'}let m=document.createElement('p');m.innerHTML='Your cart is empty. <a href="/collection">Shop all products</a>';f.prepend(m)}}}
 if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(pbInit39,0));else setTimeout(pbInit39,0);
 
 
@@ -355,7 +355,7 @@ function pbShowReset(otpForm){
  let sec=otpForm.parentElement;otpForm.style.display='none';let r=document.getElementById('resend');if(r)r.style.display='none';
  let h=sec.querySelector('h2');if(h)h.textContent='Set New Password';
  let form=document.createElement('form');form.id='resetform';form.noValidate=true;
- form.innerHTML='<label for="newpw">New password<span class="req-star" aria-hidden="true">*</span></label><div style="position:relative"><input type="password" id="newpw" placeholder="Enter new password" autocomplete="new-password" required style="padding-right:44px"><button type="button" aria-label="Show password" onclick="let p=document.getElementById(\'newpw\');let show=p.type==\'password\';p.type=show?\'text\':\'password\';this.querySelector(\'span\').textContent=show?\'visibility_off\':\'visibility\'" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;cursor:pointer"><span class="material-symbols-outlined">visibility</span></button></div><label for="confirmpw" style="margin-top:12px">Confirm password<span class="req-star" aria-hidden="true">*</span></label><div style="position:relative"><input type="password" id="confirmpw" placeholder="Enter confirm password" autocomplete="new-password" required style="padding-right:44px"><button type="button" aria-label="Show password" onclick="let p=document.getElementById(\'confirmpw\');let show=p.type==\'password\';p.type=show?\'text\':\'password\';this.querySelector(\'span\').textContent=show?\'visibility_off\':\'visibility\'" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;cursor:pointer"><span class="material-symbols-outlined">visibility</span></button></div><button class="btn" style="width:100%">Update Password</button>';
+ form.innerHTML='<label for="newpw">New password<span class="req-star" aria-hidden="true">*</span></label><div style="position:relative"><input type="password" id="newpw" placeholder="Enter new password" autocomplete="new-password" required style="padding-right:44px"><button type="button" class="pb-eye-btn" aria-label="Show password" onclick="let p=document.getElementById(\'newpw\');let show=p.type==\'password\';p.type=show?\'text\':\'password\';this.classList.toggle(\'off\',show)" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;cursor:pointer"><svg class="pb-eye-icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/><line class="pb-eye-slash" x1="3" y1="3" x2="21" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div><label for="confirmpw" style="margin-top:12px">Confirm password<span class="req-star" aria-hidden="true">*</span></label><div style="position:relative"><input type="password" id="confirmpw" placeholder="Enter confirm password" autocomplete="new-password" required style="padding-right:44px"><button type="button" class="pb-eye-btn" aria-label="Show password" onclick="let p=document.getElementById(\'confirmpw\');let show=p.type==\'password\';p.type=show?\'text\':\'password\';this.classList.toggle(\'off\',show)" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;cursor:pointer"><svg class="pb-eye-icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/><line class="pb-eye-slash" x1="3" y1="3" x2="21" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div><button class="btn" style="width:100%">Update Password</button>';
  sec.appendChild(form);document.getElementById('newpw').focus();
 }
 
@@ -363,8 +363,8 @@ document.addEventListener('click',async e=>{
  let t=e.target;
  // logout links (old inline onclick only removed pb_session)
  let a=t.closest&&t.closest('a');if(a&&(a.getAttribute('onclick')||'').includes('pb_session')){e.preventDefault();e.stopImmediatePropagation();pbClearSession();location.href='/login';return}
- // delete account: cannot be done safely from browser; do not fake it
- if(t.id=='deleteAccount'){e.preventDefault();e.stopImmediatePropagation();showToast('Account deletion is not available online. Please contact support.');return}
+ // delete account (update61): real deletion via Supabase Edge Function
+ if(t.id=='deleteAccount'||t.closest&&t.closest('#deleteAccount')){e.preventDefault();e.stopImmediatePropagation();pbDeleteAccount();return}
  // forgot password
  if(t.id=='forgotlink'){e.preventDefault();let em=document.querySelector('input[type=email]');try{if(em&&em.value.trim())sessionStorage.pb_forgot_email=em.value.trim().toLowerCase();else sessionStorage.removeItem('pb_forgot_email')}catch(e2){}location.href='/forgot';return}
  // resend OTP with feedback + cooldown
@@ -382,7 +382,7 @@ document.addEventListener('keydown',e=>{if(e.key=='Escape')document.querySelecto
 
 // account guard + profile populate + checkout spinner
 document.addEventListener('DOMContentLoaded',()=>{
- if(location.pathname.startsWith('/account')&&!pbSession().access_token){location.href='/login';return}
+ if(location.pathname.startsWith('/account')){var _s=pbSession();if(!_s.access_token||(_s.expires_at&&_s.expires_at*1000<Date.now())){pbClearSession();location.replace('/login');return}}
  let ce=document.getElementById('currentEmail');if(ce)ce.textContent=(pbSession().user||{}).email||localStorage.sb_email||'';
  let pf=document.getElementById('profileForm');
  if(pf){pf.style.display='block';try{let p=JSON.parse(localStorage.pb_profile||'{}');let set=(id,v)=>{let el=document.getElementById(id);if(el&&v)el.value=v};set('pName',p.name||((pbSession().user||{}).user_metadata||{}).full_name);set('pPhone',p.phone);set('pAddress',p.address);set('pCity',p.city);set('pPostal',p.postal);let aa=document.getElementById('addAddress');if(aa){aa.textContent=p.address?'Edit Address':'Add Address';aa.onclick=()=>{pf.scrollIntoView({behavior:'smooth'});let n=document.getElementById('pName');if(n)n.focus()}}}catch(e){}}
@@ -466,6 +466,27 @@ function pbInit52(){
 }
 if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',pbInit52);else pbInit52();
 
+/* update59: delete confirmation modal - site design, blur background (no native confirm) */
+function pbConfirmDelete(title,message,confirmLabel,onConfirm){
+ var old=document.getElementById('pbDeleteBackdrop');if(old)old.remove();
+ var bd=document.createElement('div');bd.id='pbDeleteBackdrop';bd.className='pb-email-backdrop';
+ bd.innerHTML='<div class="pb-email-modal pb-delete-modal" role="alertdialog" aria-modal="true" aria-label="'+title+'">'
+ +'<button type="button" class="pb-email-close" aria-label="Close">\u00d7</button><h3>'+title+'</h3>'
+ +'<p class="pb-delete-msg"></p>'
+ +'<div class="pb-delete-actions"><button type="button" class="btn pb-delete-cancel">Cancel</button>'
+ +'<button type="button" class="btn pb-delete-confirm">'+confirmLabel+'</button></div></div>';
+ document.body.appendChild(bd);
+ bd.querySelector('.pb-delete-msg').textContent=message;
+ function close(){bd.remove();document.removeEventListener('keydown',esc)}
+ function esc(e){if(e.key=='Escape')close()}
+ document.addEventListener('keydown',esc);
+ bd.addEventListener('click',e=>{if(e.target===bd)close()});
+ bd.querySelector('.pb-email-close').onclick=close;
+ bd.querySelector('.pb-delete-cancel').onclick=close;
+ bd.querySelector('.pb-delete-confirm').onclick=function(){close();if(onConfirm)onConfirm()};
+ setTimeout(()=>bd.querySelector('.pb-delete-cancel').focus(),50);
+}
+
 /* update54: edit email blur modal - confirm old email OTP, then new email OTP (no confirmation link in UI) */
 function pbEmailModalErr(input,msg){var box=input.parentElement.querySelector('.field-error');if(!box){box=document.createElement('div');box.className='field-error';input.after(box)}box.textContent=msg||'';box.style.display=msg?'block':'none';input.classList.toggle('field-invalid',!!msg)}
 function pbOpenEmailModal(){
@@ -545,14 +566,14 @@ function pbModal(title,inner){
  var inp=bd.querySelector('input');if(inp)setTimeout(()=>inp.focus(),50);
  return {bd:bd,close:close};
 }
-function pbPwField(id,label,ph){return '<label for="'+id+'">'+label+'<span class="req-star">*</span></label><div style="position:relative"><input type="password" id="'+id+'" placeholder="'+ph+'" autocomplete="new-password" required style="padding-right:44px"><button type="button" aria-label="Show password" onclick="let p=document.getElementById(\''+id+'\');let s=p.type==\'password\';p.type=s?\'text\':\'password\';this.querySelector(\'span\').textContent=s?\'visibility_off\':\'visibility\'" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;cursor:pointer"><span class="material-symbols-outlined">visibility</span></button></div>'}
+function pbPwField(id,label,ph){return '<label for="'+id+'">'+label+'<span class="req-star">*</span></label><div style="position:relative"><input type="password" id="'+id+'" placeholder="'+ph+'" autocomplete="new-password" required style="padding-right:44px"><button type="button" class="pb-eye-btn" aria-label="Show password" onclick="let p=document.getElementById(\''+id+'\');let s=p.type==\'password\';p.type=s?\'text\':\'password\';this.classList.toggle(\'off\',s);this.setAttribute(\'aria-label\',s?\'Hide password\':\'Show password\')" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;cursor:pointer"><svg class="pb-eye-icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/><line class="pb-eye-slash" x1="3" y1="3" x2="21" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>'}
 function pbInit55(){
  if(!location.pathname.includes('/account/profile'))return;
  pbRenderProfile();
  var box=document.getElementById('addAddressBox'),form=document.getElementById('addressForm');
  if(box)box.onclick=()=>{box.style.display='none';form.style.display='block';var p=pbProf();['pPhone','pAddress','pCity','pPostal'].forEach(id=>{var el=document.getElementById(id);if(el)el.value=p[{pPhone:'phone',pAddress:'address',pCity:'city',pPostal:'postal'}[id]]||''});document.getElementById('pPhone').focus()};
  var cancel=document.getElementById('cancelAddress');if(cancel)cancel.onclick=()=>{form.style.display='none';pbRenderProfile()};
- var del=document.getElementById('deleteAddress');if(del)del.onclick=()=>{if(!confirm('Delete this address?'))return;var p=pbProf();delete p.phone;delete p.address;delete p.city;delete p.postal;pbSaveProf(p);pbRenderProfile();showToast('Address deleted')};
+ var del=document.getElementById('deleteAddress');if(del)del.onclick=()=>{pbConfirmDelete('Delete Address','Are you sure you want to delete this address?','Delete Address',()=>{var p=pbProf();delete p.phone;delete p.address;delete p.city;delete p.postal;pbSaveProf(p);pbRenderProfile();showToast('Address deleted')})};
  if(form)form.onsubmit=e=>{e.preventDefault();var ok=true;['pPhone','pAddress','pCity'].forEach(id=>{var el=document.getElementById(id);if(!el.value.trim()){pbFieldError(el,el.previousElementSibling?el.previousElementSibling.textContent.replace('*','').trim()+' is required.':'This field is required.');ok=false}});if(!ok)return;var p=pbProf();p.phone=document.getElementById('pPhone').value.trim();p.address=document.getElementById('pAddress').value.trim();p.city=document.getElementById('pCity').value.trim();p.postal=document.getElementById('pPostal').value.trim();pbSaveProf(p);form.style.display='none';pbRenderProfile();showToast('Address saved')};
  var cn=document.getElementById('changeName');
  if(cn)cn.onclick=()=>{var p=pbProf(),cur=p.name||((pbSession().user||{}).user_metadata||{}).full_name||'';
@@ -610,3 +631,34 @@ function pbInit56(){
 document.addEventListener('click',function(e){if(!e.target.closest('.pb-dd'))document.querySelectorAll('.pb-dd.open').forEach(function(d){d.classList.remove('open')})});
 document.addEventListener('keydown',function(e){if(e.key=='Escape')document.querySelectorAll('.pb-dd.open').forEach(function(d){d.classList.remove('open')})});
 if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(pbInit56,80)});else setTimeout(pbInit56,80);
+
+
+/* update61: real account deletion - password confirm, then Edge Function delete-account */
+function pbDeleteAccount(){
+ var email=((pbSession().user||{}).email||localStorage.sb_email||'').trim().toLowerCase();
+ if(!pbSession().access_token||!email){showToast('Please login first.');setTimeout(()=>location.href='/login',700);return}
+ var m=pbModal('Delete Account','<p class="pb-delete-msg">Are you sure you want to delete your account permanently? This cannot be undone.</p>'
+  +pbPwField('pbDelPw','Current password','Enter current password')
+  +'<div class="pb-delete-actions" style="margin-top:16px"><button type="button" class="btn pb-delete-cancel" id="pbDelCancel">Cancel</button>'
+  +'<button type="button" class="btn pb-delete-confirm" id="pbDelConfirm">Delete Account</button></div>');
+ var inp=m.bd.querySelector('#pbDelPw');
+ m.bd.querySelector('#pbDelCancel').onclick=m.close;
+ m.bd.querySelector('#pbDelConfirm').onclick=async e=>{
+  var b=e.currentTarget;pbEmailModalErr(inp,'');
+  if(!inp.value){pbEmailModalErr(inp,'Current password is required.');inp.focus();return}
+  if(!pbBusy(b,true))return;
+  try{
+   // re-verify password, get fresh token
+   var d=await sbAuth('token?grant_type=password',{email:email,password:inp.value});
+   if(d.access_token)pbSaveSession(d,true);
+   var tok=(pbSession()||{}).access_token;
+   var r=await fetch(SB_URL+'/functions/v1/delete-account',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({})});
+   var out=await r.json().catch(()=>({}));
+   if(!r.ok||out.ok!==true)throw new Error(out.error||out.message||'Account could not be deleted. Please try again.');
+   pbTick(b);showToast('Account deleted successfully');
+   ['pb_profile','pb_orders','pb_last_order','wish','cart','pb_new_email'].forEach(k=>localStorage.removeItem(k));
+   pbClearSession();
+   setTimeout(()=>location.href='/',900);
+  }catch(x){pbBusy(b,false);pbEmailModalErr(inp,/invalid email or password|invalid login/i.test(x.message)?'Current password is incorrect.':x.message);inp.focus()}
+ };
+}
