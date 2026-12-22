@@ -1,3 +1,4 @@
+/*pb-auth-guard update74*/(function(){try{var p=location.pathname.replace(/\/+$/,'');if(p!=='/login'&&p!=='/login.html'&&p!=='/signup'&&p!=='/signup.html')return;var stores=[];try{stores.push(localStorage)}catch(e){}try{stores.push(sessionStorage)}catch(e){}var expired=[];for(var i=0;i<stores.length;i++){var raw=null;try{raw=stores[i].getItem('pb_session')}catch(e){}if(!raw)continue;var s=null;try{s=JSON.parse(raw)}catch(e){continue}var sess=(s&&s.session&&s.session.access_token)?s.session:s;if(sess&&sess.access_token){var exp=sess.expires_at;var expMs=exp?(exp>1e12?exp:exp*1000):0;if(!expMs||expMs>Date.now()){location.replace('/account');return}expired.push(stores[i])}}for(var j=0;j<expired.length;j++){try{expired[j].removeItem('pb_session')}catch(e){}}}catch(e){}})();
 const WA="";
 const P=[
 ["GPS Tracker","Gadgets",2499,3499,"/images/01-gps-tracker/01.jpg"],
