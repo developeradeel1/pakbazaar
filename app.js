@@ -301,7 +301,7 @@ function pbClearSession(){['pb_session','sb_token','sb_email','otp_email','otp_t
 function pbErr(m){document.querySelectorAll('#loginerr').forEach(e=>e.remove());let e=document.getElementById('err');if(e){e.style.display=m?'block':'none';e.textContent=m||''}else if(m)showToast(m)}
 function pbBusy(b,on){if(!b)return;if(on){if(b.dataset.busy)return false;b.dataset.busy='1';b.dataset.label=b.innerHTML;b.disabled=true;b.innerHTML='<span class="pb-spin"></span> Please wait...'}else{delete b.dataset.busy;b.disabled=false;if(b.dataset.label)b.innerHTML=b.dataset.label}return true}
 function pbTick(b){if(b){b.disabled=true;b.innerHTML='<span class="pb-check">✓</span>'}}
-async function sbAuth(path,body){let r;try{r=await fetch(SB_URL+'/auth/v1/'+path,{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)})}catch(e){throw new Error('Network error. Please check your internet and try again.')}let d=await r.json().catch(()=>({}));if(!r.ok){let m=d.msg||d.message||d.error_description||d.error||'Something went wrong. Please try again.';if(/invalid login credentials/i.test(m))m='Invalid email or password.';if(/already registered|already exists/i.test(m))m='An account with this email already exists. Please login.';if(/rate limit|too many/i.test(m))m='Too many attempts. Please wait a minute and try again.';throw new Error(m)}return d}
+async function sbAuth(path,body){let r;try{r=await fetch(SB_URL+'/auth/v1/'+path,{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)})}catch(e){throw new Error('Network error. Please check your internet and try again.')}let d=await r.json().catch(()=>({}));if(!r.ok){let m=d.msg||d.message||d.error_description||d.error||'Something went wrong. Please try again.';if(/invalid login credentials/i.test(m))m='Invalid email or password.';if(/already registered|already exists/i.test(m))m='This email is already used. Please sign in.';if(/rate limit|too many/i.test(m))m='Too many attempts. Please wait a minute and try again.';throw new Error(m)}return d}
 async function sbUser(body){let s=pbSession();if(!s.access_token)throw new Error('Please login first.');let r;try{r=await fetch(SB_URL+'/auth/v1/user',{method:'PUT',headers:{'apikey':SB_KEY,'Authorization':'Bearer '+s.access_token,'Content-Type':'application/json'},body:JSON.stringify(body)})}catch(e){throw new Error('Network error. Please check your internet and try again.')}let d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.msg||d.message||d.error_description||'Something went wrong. Please try again.');return d}
 async function sbOtp(email,token,type){return sbAuth('verify',{email:email,token:token,type:type})}
 const pbEmailOk=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
@@ -329,7 +329,7 @@ document.addEventListener('submit',async e=>{
    if(pw.value.length<6){pbErr('Password must be at least 6 characters.');return}
    if(!pbBusy(b,true))return;
    let d=await sbAuth('signup',{email:em.value.trim().toLowerCase(),password:pw.value,data:{full_name:nm.value.trim()}});
-   if(d.user&&Array.isArray(d.user.identities)&&d.user.identities.length===0){try{await sbAuth('resend',{email:em.value.trim().toLowerCase(),type:'signup'})}catch(e){}pbSetOtp(em.value.trim().toLowerCase(),'signup');pbBusy(b,false);showToast('Verification code sent to your email');setTimeout(()=>location.href='/otp',800);return}
+   if(d.user&&Array.isArray(d.user.identities)&&d.user.identities.length===0){pbBusy(b,false);pbExistingEmail(em.value.trim().toLowerCase());return}
    pbTick(b);
    if(d.access_token){pbSaveSession(d,true);showToast('Account created successfully');setTimeout(()=>location.href='/account',800)}
    else{pbSetOtp(em.value.trim().toLowerCase(),'signup');showToast('Verification code sent to your email');setTimeout(()=>location.href='/otp',800)}
@@ -341,7 +341,8 @@ document.addEventListener('submit',async e=>{
   }
  }catch(x){
   pbBusy(b,false);
-  if(/email not confirmed/i.test(x.message)&&em){pbSetOtp(em.value.trim().toLowerCase(),'signup');pbErr('Please verify your email first. Sending a new code...');try{await sbAuth('resend',{email:em.value.trim().toLowerCase(),type:'signup'})}catch(e){}setTimeout(()=>location.href='/otp',1200)}
+  if(location.pathname.includes('signup')&&/already used|already registered|already exists/i.test(x.message)&&em){pbExistingEmail(em.value.trim().toLowerCase())}
+  else if(/email not confirmed/i.test(x.message)&&em){pbSetOtp(em.value.trim().toLowerCase(),'signup');pbErr('Please verify your email first. Sending a new code...');try{await sbAuth('resend',{email:em.value.trim().toLowerCase(),type:'signup'})}catch(e){}setTimeout(()=>location.href='/otp',1200)}
   else pbErr(x.message);
  }
 },true);
@@ -383,3 +384,24 @@ document.addEventListener('DOMContentLoaded',()=>{
  let hint=document.getElementById('otphint');if(hint&&localStorage.otp_email)hint.textContent='Code sent to '+localStorage.otp_email+'. Please enter it soon, it expires quickly. Please check your spam folder too.';
 });
 document.addEventListener('submit',e=>{if(!location.pathname.includes('checkout'))return;let b=e.target.querySelector('button');if(b&&e.target.checkValidity())pbBusy(b,true)});
+
+
+/* update49: existing email on signup -> sign in, email prefilled, password empty */
+function pbExistingEmail(email){
+ email=(email||'').trim().toLowerCase();
+ try{sessionStorage.pb_login_email=email;sessionStorage.pb_login_msg='This email is already used. Please sign in.'}catch(e){}
+ pbErr('This email is already used. Please sign in.');
+ showToast('This email is already used. Please sign in.');
+ setTimeout(()=>location.href='/login',900);
+}
+function pbInit49(){
+ if(!location.pathname.includes('login'))return;
+ var email='',msg='';
+ try{email=sessionStorage.pb_login_email||'';msg=sessionStorage.pb_login_msg||'';sessionStorage.removeItem('pb_login_email');sessionStorage.removeItem('pb_login_msg')}catch(e){}
+ if(!email){try{email=new URLSearchParams(location.search).get('email')||''}catch(e){}}
+ if(email){var em=document.querySelector('input[type=email]');if(em)em.value=email.trim().toLowerCase()}
+ var pw=document.querySelector('input[type=password],#pw');if(pw)pw.value='';
+ if(msg)pbErr(msg);
+ if(email&&pw)setTimeout(()=>pw.focus(),50);
+}
+if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',pbInit49);else pbInit49();
