@@ -305,7 +305,7 @@ async function sbAuth(path,body){let r;try{r=await fetch(SB_URL+'/auth/v1/'+path
 async function sbUser(body){let s=pbSession();if(!s.access_token)throw new Error('Please login first.');let r;try{r=await fetch(SB_URL+'/auth/v1/user',{method:'PUT',headers:{'apikey':SB_KEY,'Authorization':'Bearer '+s.access_token,'Content-Type':'application/json'},body:JSON.stringify(body)})}catch(e){throw new Error('Network error. Please check your internet and try again.')}let d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.msg||d.message||d.error_description||'Something went wrong. Please try again.');return d}
 async function sbOtp(email,token,type){return sbAuth('verify',{email:email,token:token,type:type})}
 const pbEmailOk=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
-function pbSetOtp(email,type){localStorage.otp_email=email;localStorage.otp_type=type;localStorage.otp_time=Date.now()}
+function pbSetOtp(email,type){localStorage.otp_email=(email||'').trim().toLowerCase();localStorage.otp_type=type;localStorage.otp_time=Date.now()}
 
 document.addEventListener('submit',async e=>{
  let f=e.target;
@@ -314,7 +314,7 @@ document.addEventListener('submit',async e=>{
  // email change step 1 (/account/email)
  if(f.id=='emailForm'){e.preventDefault();e.stopImmediatePropagation();let em=document.getElementById('newEmail').value.trim(),b=f.querySelector('button');if(!pbEmailOk(em)){showToast('Please enter a valid new email.');return}if(em===(pbSession().user||{}).email){showToast('This is already your current email.');return}if(!pbBusy(b,true))return;try{await sbUser({email:em});localStorage.pb_new_email=em;let box=document.getElementById('emailCodeBox');if(box)box.style.display='block';showToast('Verification code sent to your new email.');pbBusy(b,false)}catch(x){pbBusy(b,false);showToast(x.message)}return}
  // OTP verify
- if(f.id=='otpform'){e.preventDefault();e.stopImmediatePropagation();let c=document.getElementById('otpcode').value.trim(),em=localStorage.otp_email,ty=localStorage.otp_type||'signup',b=f.querySelector('button');pbErr('');if(!/^\d{6}$/.test(c)){pbErr('Please enter the 6-digit code.');return}if(!em){pbErr('Session expired. Please sign up again.');return}if(!pbBusy(b,true))return;try{let d=await sbOtp(em,c,ty);pbSaveSession(d,true);pbTick(b);if(ty=='recovery'){showToast('Code verified. Set a new password.');pbShowReset(f)}else{showToast('Verified successfully');localStorage.removeItem('otp_email');localStorage.removeItem('otp_type');setTimeout(()=>location.href='/account',800)}}catch(x){pbBusy(b,false);pbErr(x.message)}return}
+ if(f.id=='otpform'){e.preventDefault();e.stopImmediatePropagation();let c=document.getElementById('otpcode').value.trim(),em=localStorage.otp_email,ty=localStorage.otp_type||'signup',b=f.querySelector('button');pbErr('');if(!/^\d{6}$/.test(c)){pbErr('Please enter the 6-digit code.');return}if(!em){pbErr('Session expired. Please sign up again.');return}if(!pbBusy(b,true))return;try{let d=await sbOtp(em,c,ty);pbSaveSession(d,true);pbTick(b);if(ty=='recovery'){showToast('Code verified. Set a new password.');pbShowReset(f)}else{showToast('Verified successfully');localStorage.removeItem('otp_email');localStorage.removeItem('otp_type');setTimeout(()=>location.href='/account',800)}}catch(x){pbBusy(b,false);if(/expired|invalid/i.test(x.message)){pbErr('This code has expired. We are sending a new code to your email.');document.getElementById('otpcode').value='';try{if(ty=='recovery')await sbAuth('recover',{email:em});else await sbAuth('resend',{email:em,type:ty});localStorage.otp_time=Date.now();showToast('New code sent to your email')}catch(e){pbErr(e.message)}}else pbErr(x.message)}return}
  // auth forms (signup/login/reset)
  let pw=f.querySelector('input[type=password],#pw');if(!pw)return;
  e.preventDefault();e.stopImmediatePropagation();
@@ -328,20 +328,20 @@ document.addEventListener('submit',async e=>{
    if(!nm||!nm.value.trim()){pbErr('Please enter your full name.');return}
    if(pw.value.length<6){pbErr('Password must be at least 6 characters.');return}
    if(!pbBusy(b,true))return;
-   let d=await sbAuth('signup',{email:em.value.trim(),password:pw.value,data:{full_name:nm.value.trim()}});
-   if(d.user&&Array.isArray(d.user.identities)&&d.user.identities.length===0){pbBusy(b,false);pbErr('An account with this email already exists. Please login.');return}
+   let d=await sbAuth('signup',{email:em.value.trim().toLowerCase(),password:pw.value,data:{full_name:nm.value.trim()}});
+   if(d.user&&Array.isArray(d.user.identities)&&d.user.identities.length===0){try{await sbAuth('resend',{email:em.value.trim().toLowerCase(),type:'signup'})}catch(e){}pbSetOtp(em.value.trim().toLowerCase(),'signup');pbBusy(b,false);showToast('Verification code sent to your email');setTimeout(()=>location.href='/otp',800);return}
    pbTick(b);
    if(d.access_token){pbSaveSession(d,true);showToast('Account created successfully');setTimeout(()=>location.href='/account',800)}
-   else{pbSetOtp(em.value.trim(),'signup');showToast('Verification code sent to your email');setTimeout(()=>location.href='/otp',800)}
+   else{pbSetOtp(em.value.trim().toLowerCase(),'signup');showToast('Verification code sent to your email');setTimeout(()=>location.href='/otp',800)}
   }else{
    if(!pbBusy(b,true))return;
    let rem=document.getElementById('remember');
-   let d=await sbAuth('token?grant_type=password',{email:em.value.trim(),password:pw.value});
+   let d=await sbAuth('token?grant_type=password',{email:em.value.trim().toLowerCase(),password:pw.value});
    pbSaveSession(d,!rem||rem.checked);pbTick(b);showToast('Welcome back');setTimeout(()=>location.href='/account',800);
   }
  }catch(x){
   pbBusy(b,false);
-  if(/email not confirmed/i.test(x.message)&&em){pbSetOtp(em.value.trim(),'signup');pbErr('Please verify your email first. Sending a new code...');try{await sbAuth('resend',{email:em.value.trim(),type:'signup'})}catch(e){}setTimeout(()=>location.href='/otp',1200)}
+  if(/email not confirmed/i.test(x.message)&&em){pbSetOtp(em.value.trim().toLowerCase(),'signup');pbErr('Please verify your email first. Sending a new code...');try{await sbAuth('resend',{email:em.value.trim().toLowerCase(),type:'signup'})}catch(e){}setTimeout(()=>location.href='/otp',1200)}
   else pbErr(x.message);
  }
 },true);
@@ -361,7 +361,7 @@ document.addEventListener('click',async e=>{
  // delete account: cannot be done safely from browser; do not fake it
  if(t.id=='deleteAccount'){e.preventDefault();e.stopImmediatePropagation();showToast('Account deletion is not available online. Please contact support.');return}
  // forgot password
- if(t.id=='forgotlink'){e.preventDefault();let em=document.querySelector('input[type=email]');pbErr('');if(!em||!pbEmailOk(em.value.trim())){pbErr('Please enter your email first.');if(em)em.focus();return}if(t.dataset.busy)return;t.dataset.busy='1';let old=t.textContent;t.textContent='Sending code...';try{await sbAuth('recover',{email:em.value.trim()});pbSetOtp(em.value.trim(),'recovery');showToast('Verification code sent to your email');setTimeout(()=>location.href='/otp',700)}catch(x){delete t.dataset.busy;t.textContent=old;pbErr(x.message)}return}
+ if(t.id=='forgotlink'){e.preventDefault();let em=document.querySelector('input[type=email]');pbErr('');if(!em||!pbEmailOk(em.value.trim())){pbErr('Please enter your email first.');if(em)em.focus();return}if(t.dataset.busy)return;t.dataset.busy='1';let old=t.textContent;t.textContent='Sending code...';try{await sbAuth('recover',{email:em.value.trim().toLowerCase()});pbSetOtp(em.value.trim().toLowerCase(),'recovery');showToast('Verification code sent to your email');setTimeout(()=>location.href='/otp',700)}catch(x){delete t.dataset.busy;t.textContent=old;pbErr(x.message)}return}
  // resend OTP with feedback + cooldown
  if(t.id=='resend'){e.preventDefault();let em=localStorage.otp_email,ty=localStorage.otp_type||'signup';if(!em){pbErr('Session expired. Please sign up again.');return}if(!pbBusy(t,true))return;try{if(ty=='recovery')await sbAuth('recover',{email:em});else await sbAuth('resend',{email:em,type:ty});localStorage.otp_time=Date.now();showToast('New code sent to your email');let n=30;t.innerHTML='Resend Code ('+n+'s)';let iv=setInterval(()=>{n--;if(n<=0){clearInterval(iv);pbBusy(t,false)}else t.innerHTML='Resend Code ('+n+'s)'},1000)}catch(x){pbBusy(t,false);pbErr(x.message)}return}
  // profile: edit email step 1 (new email first, code to new email)
@@ -380,6 +380,6 @@ document.addEventListener('DOMContentLoaded',()=>{
  let ce=document.getElementById('currentEmail');if(ce)ce.textContent=(pbSession().user||{}).email||localStorage.sb_email||'';
  let pf=document.getElementById('profileForm');
  if(pf){pf.style.display='block';try{let p=JSON.parse(localStorage.pb_profile||'{}');let set=(id,v)=>{let el=document.getElementById(id);if(el&&v)el.value=v};set('pName',p.name||((pbSession().user||{}).user_metadata||{}).full_name);set('pPhone',p.phone);set('pAddress',p.address);set('pCity',p.city);set('pPostal',p.postal);let aa=document.getElementById('addAddress');if(aa){aa.textContent=p.address?'Edit Address':'Add Address';aa.onclick=()=>{pf.scrollIntoView({behavior:'smooth'});let n=document.getElementById('pName');if(n)n.focus()}}}catch(e){}}
- let hint=document.getElementById('otphint');if(hint&&localStorage.otp_email)hint.textContent='Code sent to '+localStorage.otp_email+'. It expires in 2 minutes. Please check your spam folder too.';
+ let hint=document.getElementById('otphint');if(hint&&localStorage.otp_email)hint.textContent='Code sent to '+localStorage.otp_email+'. Please enter it soon, it expires quickly. Please check your spam folder too.';
 });
 document.addEventListener('submit',e=>{if(!location.pathname.includes('checkout'))return;let b=e.target.querySelector('button');if(b&&e.target.checkValidity())pbBusy(b,true)});
