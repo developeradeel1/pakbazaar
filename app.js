@@ -422,3 +422,44 @@ function pbInit51(){
  if(em.value)btn.style.display=pbEmailOk(em.value.trim())?'block':'none';else setTimeout(()=>em.focus(),50);
 }
 if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',pbInit51);else pbInit51();
+
+/* update52: menu plus only on Pages (About/Contact/Cart, no Checkout); logged-in person dropdown */
+function pbInit52(){
+ var dr=document.getElementById('drawer');
+ if(dr&&!dr.dataset.pb52){
+  dr.dataset.pb52=1;
+  var cats=['Gadgets','Kitchen','Beauty','Home','Fashion','Electronics','Health','Toys'];
+  dr.innerHTML='<button class="close" onclick="document.getElementById(\'drawer\').classList.remove(\'open\')">✕</button>'
+   +'<h4>Categories</h4>'
+   +cats.map(function(c){return '<a href="/collection?cat='+encodeURIComponent(c)+'">'+c+'</a>'}).join('')
+   +'<button type="button" class="pb-pages-btn" id="pbPagesBtn" aria-expanded="false"><span>Pages</span><span class="pb-plus">+</span></button>'
+   +'<div class="pb-pages" id="pbPages"><a href="/about">About Us</a><a href="/contact">Contact Us</a><a href="/cart">Cart</a></div>';
+  var btn=document.getElementById('pbPagesBtn'),panel=document.getElementById('pbPages');
+  btn.onclick=function(){var open=panel.classList.toggle('open');btn.setAttribute('aria-expanded',open?'true':'false');btn.querySelector('.pb-plus').textContent=open?'−':'+'};
+ }
+ // person icon dropdown when logged in
+ var logged=false;try{logged=!!(pbSession().access_token||localStorage.sb_token)}catch(e){}
+ if(!logged)return;
+ document.querySelectorAll('.head-icons a').forEach(function(a){
+  var s=a.querySelector('.material-symbols-outlined');
+  if(!s||s.textContent.trim()!='person'||a.dataset.pb52)return;
+  a.dataset.pb52=1;a.title='Account';a.setAttribute('aria-label','Account');a.setAttribute('aria-haspopup','true');
+  a.addEventListener('click',function(e){
+   e.preventDefault();e.stopPropagation();
+   var bd=document.getElementById('pbAccBackdrop'),menu=document.getElementById('pbAccMenu');
+   if(!bd){bd=document.createElement('div');bd.id='pbAccBackdrop';bd.className='pb-acc-backdrop';document.body.appendChild(bd)}
+   if(!menu){menu=document.createElement('div');menu.id='pbAccMenu';menu.className='pb-acc-menu';
+    menu.innerHTML='<a href="/account/orders"><span class="material-symbols-outlined">receipt_long</span>Orders</a><a href="/account/profile"><span class="material-symbols-outlined">person</span>Profile</a>';
+    document.body.appendChild(menu)}
+   var open=menu.classList.contains('open');
+   if(open){menu.classList.remove('open');bd.classList.remove('open');return}
+   var r=a.getBoundingClientRect();
+   menu.style.top=(r.bottom+8)+'px';
+   menu.style.right=Math.max(10,window.innerWidth-r.right)+'px';
+   bd.classList.add('open');menu.classList.add('open');
+   bd.onclick=function(){menu.classList.remove('open');bd.classList.remove('open')};
+  });
+ });
+ document.addEventListener('keydown',function(e){if(e.key=='Escape'){var m=document.getElementById('pbAccMenu'),b=document.getElementById('pbAccBackdrop');if(m)m.classList.remove('open');if(b)b.classList.remove('open')}});
+}
+if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',pbInit52);else pbInit52();
