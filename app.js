@@ -110,14 +110,14 @@ function pbCheckout36(){
 }
 if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',pbInit36);else pbInit36();
 const _rac36=renderAllCart;renderAllCart=function(){_rac36();pbCartTotalLine();if(location.pathname.includes('checkout')&&document.getElementById('sumtotal'))pbCheckout36()};
-async function pbPlaceOrder(form){let btn=form.querySelector('button.btn');if(btn&&btn.disabled)return;let inp=form.querySelectorAll('input');let items=cartItems().map(x=>({name:P[x.i][0],category:P[x.i][1],qty:x.q,quantity:x.q,price:P[x.i][2]}));if(!items.length){showToast('Your cart is empty');return}
- if(btn){btn.disabled=true;btn.innerHTML='<span class="pb-spin"></span>Placing order...'}
+async function pbPlaceOrder(form){let btn=[...form.querySelectorAll('button')].find(x=>/Complete order|Placing order|Order placed/.test(x.textContent))||form.querySelector('button.btn');if(form.dataset.placing)return;form.dataset.placing='1';let inp=form.querySelectorAll('input');let items=cartItems().map(x=>({name:P[x.i][0],category:P[x.i][1],qty:x.q,quantity:x.q,price:P[x.i][2]}));if(!items.length){delete form.dataset.placing;showToast('Your cart is empty');return}
+ let _t0=Date.now();if(btn){btn.disabled=true;btn.setAttribute('aria-busy','true');btn.innerHTML='<span class="pb-spin"></span>Placing order...'}
  let x=pbTotals(),order={id:'PB'+Date.now(),status:'received',total:x.total,subtotal:x.sub,discount:x.d,coupon:'',items,date:new Date().toISOString(),customer:{email:inp[0].value.trim(),name:inp[2].value.trim(),address:inp[3].value.trim(),city:inp[4].value.trim(),postal:inp[5].value.trim(),phone:inp[6].value.trim()}};
  if(inp[7]&&inp[7].checked){try{let pp=JSON.parse(localStorage.pb_profile||'{}');pp.name=order.customer.name;pp.phone=order.customer.phone;pp.address=order.customer.address;pp.city=order.customer.city;pp.postal=order.customer.postal;localStorage.pb_profile=JSON.stringify(pp)}catch(e){}}
  let o=JSON.parse(localStorage.pb_orders||'[]');o.push(order);localStorage.pb_orders=JSON.stringify(o);localStorage.pb_last_order=JSON.stringify(order);
  try{await fetch(SB_URL+'/functions/v1/order-email',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({to:order.customer.email,customerName:order.customer.name,orderId:order.id,items:items.map(i=>({name:i.name,quantity:i.qty,price:i.price})),total:order.total})})}catch(e){}
- if(btn)btn.innerHTML='<span class="pb-check">✓</span> Order placed';
- localStorage.cart='[]';localStorage.removeItem('pb_coupon');setTimeout(()=>location.href='/order-confirmation',700)}
+ let _wait=Math.max(0,900-(Date.now()-_t0));if(_wait)await new Promise(r=>setTimeout(r,_wait));if(btn){btn.removeAttribute('aria-busy');btn.innerHTML='<span class="pb-check">✓</span> Order placed'}
+ localStorage.cart='[]';localStorage.removeItem('pb_coupon');setTimeout(()=>location.href='/order-confirmation',900)}
 
 /* update37 remaining audit fixes */
 function pbInit37(){
@@ -388,7 +388,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  if(pf){pf.style.display='block';try{let p=JSON.parse(localStorage.pb_profile||'{}');let set=(id,v)=>{let el=document.getElementById(id);if(el&&v)el.value=v};set('pName',p.name||((pbSession().user||{}).user_metadata||{}).full_name);set('pPhone',p.phone);set('pAddress',p.address);set('pCity',p.city);set('pPostal',p.postal);let aa=document.getElementById('addAddress');if(aa){aa.textContent=p.address?'Edit Address':'Add Address';aa.onclick=()=>{pf.scrollIntoView({behavior:'smooth'});let n=document.getElementById('pName');if(n)n.focus()}}}catch(e){}}
  let hint=document.getElementById('otphint');if(hint&&localStorage.otp_email)hint.textContent='Code sent to '+localStorage.otp_email+'. Please enter it soon, it expires quickly. Please check your spam folder too.';
 });
-document.addEventListener('submit',e=>{if(!location.pathname.includes('checkout'))return;let b=e.target.querySelector('button');if(b&&e.target.checkValidity())pbBusy(b,true)});
+/* update72: Complete order spinner -> tick, same as login/signup buttons */
 
 
 /* update49: existing email on signup -> sign in, email prefilled, password empty */

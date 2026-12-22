@@ -257,3 +257,7 @@ body>footer{margin-top:auto;flex-shrink:0}
 .pb-eye-btn.off .pb-eye-slash{display:block}
 .pb-delete-address,.pb-delete-btn{display:inline-flex;align-items:center;gap:8px}
 .pb-trash-icon{display:block;width:20px;height:20px;flex:none}
+
+/* update72: Complete order tick pop animation */
+.pb-check{display:inline-block;animation:pbcheckpop .45s ease both}
+@keyframes pbcheckpop{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.35);opacity:1}100%{transform:scale(1);opacity:1}}
