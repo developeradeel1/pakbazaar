@@ -187,26 +187,19 @@ function pbCouponBox(){
  inp.addEventListener('keydown',e=>{if(e.key=='Enter'){e.preventDefault();pbApplyCoupon(box.querySelector('.coupon-apply'))}});
  return box;
 }
-/* update70: "Have a coupon?" only on the cart page and checkout page, nowhere else */
+/* update71: "Have a coupon?" only on the checkout page, not on cart or anywhere else */
 function pbInit40(){
  let path=location.pathname.replace(/\/+$/,'')||'/';
  let onCheckout=(path=='/checkout'||path=='/checkout.html');
- let onCart=(path=='/cart'||path=='/cart.html');
- if(!onCheckout&&!onCart){
+ if(!onCheckout){
   document.querySelectorAll('#couponbox,.coupon-toggle,.coupon-panel').forEach(function(el){el.remove()});
   return;
  }
  if(document.getElementById('couponbox'))return;
- if(onCheckout){
-  let form=document.querySelector('form');if(!form)return;
-  let btn=[...form.querySelectorAll('button')].find(x=>x.textContent.includes('Complete order')||x.textContent.includes('Your cart is empty'));
-  let box=pbCouponBox();
-  if(btn)btn.before(box);else form.appendChild(box);
- }else{
-  let sec=document.querySelector('section');if(!sec)return;
-  let box=pbCouponBox();let total=document.getElementById('total');
-  if(total)total.after(box);else sec.appendChild(box);
- }
+ let form=document.querySelector('form');if(!form)return;
+ let btn=[...form.querySelectorAll('button')].find(x=>x.textContent.includes('Complete order')||x.textContent.includes('Your cart is empty'));
+ let box=pbCouponBox();
+ if(btn)btn.before(box);else form.appendChild(box);
 }
 if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',()=>{setTimeout(pbInit40,0);setTimeout(pbInit40,300)});else{setTimeout(pbInit40,0);setTimeout(pbInit40,300)}
 
