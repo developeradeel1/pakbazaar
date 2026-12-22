@@ -573,3 +573,40 @@ function pbInit55(){
    catch(x){pbBusy(b,false);pbEmailModalErr(/invalid/i.test(x.message)?cur:nw,/invalid/i.test(x.message)?'Current password is incorrect.':x.message)}}};
 }
 if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',pbInit55);else pbInit55();
+
+function pbInit56(){
+ document.querySelectorAll('select:not([data-pb-dd])').forEach(function(sel){
+  sel.dataset.pbDd='1';
+  var wrap=document.createElement('div');wrap.className='pb-dd';
+  sel.parentNode.insertBefore(wrap,sel);wrap.appendChild(sel);
+  sel.classList.add('pb-dd-native');sel.setAttribute('aria-hidden','true');sel.tabIndex=-1;
+  var btn=document.createElement('button');btn.type='button';btn.className='pb-dd-btn';
+  btn.setAttribute('aria-haspopup','listbox');btn.setAttribute('aria-expanded','false');
+  if(sel.getAttribute('aria-label'))btn.setAttribute('aria-label',sel.getAttribute('aria-label'));
+  var menu=document.createElement('div');menu.className='pb-dd-menu';menu.setAttribute('role','listbox');
+  function sync(){
+   var o=sel.options[sel.selectedIndex];
+   btn.innerHTML='<span>'+(o?o.textContent:'Select')+'</span><span class="material-symbols-outlined pb-dd-arrow">expand_more</span>';
+   menu.innerHTML=[...sel.options].map(function(op,i){
+    return '<button type="button" role="option" aria-selected="'+(i===sel.selectedIndex)+'" class="pb-dd-opt'+(i===sel.selectedIndex?' selected':'')+'" data-i="'+i+'"><span>'+op.textContent+'</span>'+(i===sel.selectedIndex?'<span class="material-symbols-outlined">check</span>':'')+'</button>';
+   }).join('');
+   menu.querySelectorAll('.pb-dd-opt').forEach(function(b){
+    b.onclick=function(){sel.selectedIndex=+b.dataset.i;close();sync();sel.dispatchEvent(new Event('change',{bubbles:true}));sel.dispatchEvent(new Event('input',{bubbles:true}));btn.focus()};
+   });
+  }
+  function close(){wrap.classList.remove('open');btn.setAttribute('aria-expanded','false')}
+  btn.onclick=function(e){e.stopPropagation();var open=wrap.classList.contains('open');document.querySelectorAll('.pb-dd.open').forEach(function(d){d.classList.remove('open');var bb=d.querySelector('.pb-dd-btn');if(bb)bb.setAttribute('aria-expanded','false')});if(!open){wrap.classList.add('open');btn.setAttribute('aria-expanded','true');var s=menu.querySelector('.selected');if(s)s.focus()}};
+  btn.onkeydown=function(e){if(e.key=='ArrowDown'||e.key=='Enter'||e.key==' '){e.preventDefault();btn.click()}};
+  menu.onkeydown=function(e){
+   var opts=[...menu.querySelectorAll('.pb-dd-opt')],i=opts.indexOf(document.activeElement);
+   if(e.key=='ArrowDown'){e.preventDefault();(opts[i+1]||opts[0]).focus()}
+   if(e.key=='ArrowUp'){e.preventDefault();(opts[i-1]||opts[opts.length-1]).focus()}
+   if(e.key=='Escape'){close();btn.focus()}
+  };
+  wrap.appendChild(btn);wrap.appendChild(menu);sync();
+  sel.addEventListener('change',sync);
+ });
+}
+document.addEventListener('click',function(e){if(!e.target.closest('.pb-dd'))document.querySelectorAll('.pb-dd.open').forEach(function(d){d.classList.remove('open')})});
+document.addEventListener('keydown',function(e){if(e.key=='Escape')document.querySelectorAll('.pb-dd.open').forEach(function(d){d.classList.remove('open')})});
+if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(pbInit56,80)});else setTimeout(pbInit56,80);
