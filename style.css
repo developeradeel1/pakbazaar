@@ -226,3 +226,6 @@ input.field-invalid,textarea.field-invalid,select.field-invalid{border-color:#b9
 .pb-dd-opt:hover,.pb-dd-opt:focus{background:#eef7f0;outline:none}
 .pb-dd-opt.selected{background:#e7f3ea;color:var(--green);font-weight:600}
 .pb-dd-opt .material-symbols-outlined{font-size:20px;color:var(--green)}
+/* update57 footer: Shop/Help desktop only, no payment badges */
+.pay-badges{display:none!important}
+@media(max-width:700px){.foot .foot-links{display:none!important}}
