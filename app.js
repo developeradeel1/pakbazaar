@@ -226,7 +226,7 @@ function pbInit36(){
  // account order detail links
  document.querySelectorAll('section div').forEach(d=>{});
 }
-function pbApplyCoupon(){localStorage.removeItem('pb_coupon');showToast('Invalid coupon code');renderAllCart();pbCartTotalLine();if(location.pathname.includes('checkout'))pbCheckout36()}
+function pbApplyCoupon(btn){let box=btn?btn.closest('#couponbox'):document.getElementById('couponbox');let inp=box?box.querySelector('#couponcode'):null;let msg=box?box.querySelector('.coupon-msg'):null;let code=inp?inp.value.trim().toUpperCase():'';localStorage.removeItem('pb_coupon');if(!code){if(msg){msg.textContent='Please enter a coupon code.';msg.style.display='block'}if(inp)inp.focus();return}if(msg){msg.textContent='This coupon code is not valid.';msg.style.display='block'}showToast('Invalid coupon code');renderAllCart();pbCartTotalLine();if(location.pathname.includes('checkout'))pbCheckout36()}
 function pbCartTotalLine(){let t=document.getElementById('total');if(!t)return;let x=pbTotals();t.innerHTML='Subtotal: Rs '+x.sub.toLocaleString()+'<br>Shipping: FREE'+(x.d?'<br>Discount: -Rs '+x.d.toLocaleString():'')+'<br>Total: Rs '+x.total.toLocaleString()}
 function pbCheckout36(){
  let form=document.querySelector('form');if(!form)return;
@@ -306,5 +306,36 @@ function pbInit37(){
 if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(pbInit37,0));else setTimeout(pbInit37,0);
 
 /* update39 */
-function pbInit39(){localStorage.removeItem('pb_coupon');document.querySelectorAll('#couponbox').forEach(e=>e.remove());document.querySelectorAll('a[href="/account/coupons"]').forEach(e=>e.remove());if(location.pathname.includes('checkout')&&!cartItems().length){let f=document.querySelector('form');if(f){let b=[...f.querySelectorAll('button')].find(x=>x.textContent.includes('Complete'));if(b){b.disabled=true;b.textContent='Your cart is empty'}let m=document.createElement('p');m.innerHTML='Your cart is empty. <a href="/collection">Shop all products</a>';f.prepend(m)}}}
+function pbInit39(){localStorage.removeItem('pb_coupon');document.querySelectorAll('a[href="/account/coupons"]').forEach(e=>e.remove());if(location.pathname.includes('checkout')&&!cartItems().length){let f=document.querySelector('form');if(f){let b=[...f.querySelectorAll('button')].find(x=>x.textContent.includes('Complete'));if(b){b.disabled=true;b.textContent='Your cart is empty'}let m=document.createElement('p');m.innerHTML='Your cart is empty. <a href="/collection">Shop all products</a>';f.prepend(m)}}}
 if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(pbInit39,0));else setTimeout(pbInit39,0);
+
+
+/* update40: optional collapsible coupon field */
+function pbCouponBox(){
+ let box=document.createElement('div');box.id='couponbox';box.style.cssText='margin:16px 0';
+ box.innerHTML='<button type="button" class="coupon-toggle" aria-expanded="false" style="background:none;border:0;padding:6px 0;color:#14532d;font-weight:700;cursor:pointer;font-size:15px">Have a coupon?</button>'
+ +'<div class="coupon-panel" style="display:none;margin-top:8px">'
+ +'<label for="couponcode" style="display:block;font-size:13px;margin:0 0 4px">Coupon code (optional)</label>'
+ +'<div style="display:flex;gap:8px"><input id="couponcode" name="coupon" type="text" placeholder="Enter coupon code" autocomplete="off" autocapitalize="characters" style="flex:1;min-width:0;margin:0">'
+ +'<button type="button" class="btn coupon-apply">Apply</button></div>'
+ +'<p class="coupon-msg" role="status" style="display:none;margin:8px 0 0;color:#b91c1c;font-size:14px"></p></div>';
+ let toggle=box.querySelector('.coupon-toggle'),panel=box.querySelector('.coupon-panel'),inp=box.querySelector('#couponcode');
+ toggle.onclick=()=>{let open=panel.style.display!='block';panel.style.display=open?'block':'none';toggle.setAttribute('aria-expanded',open?'true':'false');if(open)inp.focus()};
+ box.querySelector('.coupon-apply').onclick=function(){pbApplyCoupon(this)};
+ inp.addEventListener('keydown',e=>{if(e.key=='Enter'){e.preventDefault();pbApplyCoupon(box.querySelector('.coupon-apply'))}});
+ return box;
+}
+function pbInit40(){
+ if(document.getElementById('couponbox'))return;
+ if(location.pathname.includes('checkout')){
+  let form=document.querySelector('form');if(!form)return;
+  let btn=[...form.querySelectorAll('button')].find(x=>x.textContent.includes('Complete order')||x.textContent.includes('Your cart is empty'));
+  let box=pbCouponBox();
+  if(btn)btn.before(box);else form.appendChild(box);
+ }else if(location.pathname.includes('cart')){
+  let sec=document.querySelector('section');if(!sec)return;
+  let box=pbCouponBox();let total=document.getElementById('total');
+  if(total)total.after(box);else sec.appendChild(box);
+ }
+}
+if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(pbInit40,0));else setTimeout(pbInit40,0);
