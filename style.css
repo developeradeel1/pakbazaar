@@ -229,3 +229,10 @@ input.field-invalid,textarea.field-invalid,select.field-invalid{border-color:#b9
 /* update57 footer: Shop/Help desktop only, no payment badges */
 .pay-badges{display:none!important}
 @media(max-width:700px){.foot .foot-links{display:none!important}}
+
+/* update58: footer stays at bottom on short pages, pushed below short content */
+html{min-height:100%}
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+body>section{flex:1 0 auto;margin-bottom:0}
+body>section:only-of-type{min-height:60dvh}
+body>footer{margin-top:auto;flex-shrink:0}
