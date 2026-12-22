@@ -257,10 +257,10 @@ function pbValidateField(el){
  var v=(el.value||'').trim(),name=pbFieldName(el);
  if(el.required&&!v){pbFieldError(el,name+' is required.');return false}
  if(v&&el.type=='email'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){pbFieldError(el,'Please enter a valid email address.');return false}
- if(v&&(el.id=='otpcode'||el.id=='emailCode')&&!/^\d{6}$/.test(v)){pbFieldError(el,'Please enter the 6-digit code.');return false}
+ if(v&&(el.id=='otpcode'||el.id=='emailCode'||el.id=='fpotp')&&!/^\d{6}$/.test(v)){pbFieldError(el,'Please enter the 6-digit code.');return false}
  if(v&&el.id=='pw'&&location.pathname.includes('signup')&&v.length<6){pbFieldError(el,'Password must be at least 6 characters.');return false}
- if(v&&el.id=='newpw'&&v.length<6){pbFieldError(el,'Password must be at least 6 characters.');return false}
- if(v&&el.id=='pw2'){var pw=document.getElementById('pw');if(pw&&pw.value&&v!==pw.value){pbFieldError(el,'Passwords do not match. Please enter the same password in both fields.');return false}}
+ if(v&&(el.id=='newpw'||el.id=='fpnewpw')&&v.length<6){pbFieldError(el,'Password must be at least 6 characters.');return false}
+ if(v&&(el.id=='pw2'||el.id=='confirmpw'||el.id=='fpconfirmpw')){var pw=document.getElementById(el.id=='fpconfirmpw'?'fpnewpw':el.id=='confirmpw'?'newpw':'pw');if(pw&&pw.value&&v!==pw.value){pbFieldError(el,'Passwords do not match. Please enter the same password in both fields.');return false}}
  pbClearFieldError(el);return true;
 }
 function pbValidateForm(f){
@@ -315,12 +315,16 @@ document.addEventListener('submit',async e=>{
  if(f.id=='emailForm'){e.preventDefault();e.stopImmediatePropagation();let em=document.getElementById('newEmail').value.trim(),b=f.querySelector('button');if(!pbEmailOk(em)){showToast('Please enter a valid new email.');return}if(em===(pbSession().user||{}).email){showToast('This is already your current email.');return}if(!pbBusy(b,true))return;try{await sbUser({email:em});localStorage.pb_new_email=em;let box=document.getElementById('emailCodeBox');if(box)box.style.display='block';showToast('Verification code sent to your new email.');pbBusy(b,false)}catch(x){pbBusy(b,false);showToast(x.message)}return}
  // OTP verify
  if(f.id=='otpform'){e.preventDefault();e.stopImmediatePropagation();let c=document.getElementById('otpcode').value.trim(),em=localStorage.otp_email,ty=localStorage.otp_type||'signup',b=f.querySelector('button');pbErr('');if(!/^\d{6}$/.test(c)){pbErr('Please enter the 6-digit code.');return}if(!em){pbErr('Session expired. Please sign up again.');return}if(!pbBusy(b,true))return;try{let d=await sbOtp(em,c,ty);pbSaveSession(d,true);pbTick(b);if(ty=='recovery'){showToast('Code verified. Set a new password.');pbShowReset(f)}else{showToast('Verified successfully');localStorage.removeItem('otp_email');localStorage.removeItem('otp_type');setTimeout(()=>location.href='/account',800)}}catch(x){pbBusy(b,false);if(/expired|invalid/i.test(x.message)){pbErr('This code has expired. We are sending a new code to your email.');document.getElementById('otpcode').value='';try{if(ty=='recovery')await sbAuth('recover',{email:em});else await sbAuth('resend',{email:em,type:ty});localStorage.otp_time=Date.now();showToast('New code sent to your email')}catch(e){pbErr(e.message)}}else pbErr(x.message)}return}
+ // forgot password steps (/forgot): email -> Send OTP -> OTP -> new+confirm password
+ if(f.id=='forgotEmailForm'){e.preventDefault();e.stopImmediatePropagation();let em=document.getElementById('fpemail'),b=document.getElementById('sendOtpBtn');pbErr('');if(!pbEmailOk(em.value.trim())){pbFieldError(em,'Please enter a valid email address.');em.focus();return}if(!pbBusy(b,true))return;try{let email=em.value.trim().toLowerCase();await sbAuth('recover',{email:email});pbSetOtp(email,'recovery');pbTick(b);showToast('Verification code sent to your email');setTimeout(()=>{f.style.display='none';let s2=document.getElementById('forgotOtpForm');s2.style.display='block';let hint=document.getElementById('fpotphint');if(hint)hint.textContent='Code sent to '+email+'. Please enter it soon, it expires quickly. Please check your spam folder too.';document.getElementById('fpotp').focus()},600)}catch(x){pbBusy(b,false);pbErr(x.message)}return}
+ if(f.id=='forgotOtpForm'){e.preventDefault();e.stopImmediatePropagation();let c=document.getElementById('fpotp'),em=localStorage.otp_email,b=document.getElementById('verifyOtpBtn');pbErr('');if(!/^\d{6}$/.test(c.value.trim())){pbFieldError(c,'Please enter the 6-digit code.');c.focus();return}if(!em){pbErr('Session expired. Please enter your email again.');return}if(!pbBusy(b,true))return;try{let d=await sbOtp(em,c.value.trim(),'recovery');pbSaveSession(d,true);pbTick(b);showToast('Code verified. Set a new password.');setTimeout(()=>{f.style.display='none';let s3=document.getElementById('forgotResetForm');s3.style.display='block';document.getElementById('fpnewpw').focus()},600)}catch(x){pbBusy(b,false);if(/expired|invalid/i.test(x.message)){pbFieldError(c,'This code is invalid or has expired. We are sending a new code to your email.');c.value='';try{await sbAuth('recover',{email:em});localStorage.otp_time=Date.now();showToast('New code sent to your email')}catch(e2){pbErr(e2.message)}}else pbErr(x.message)}return}
+ if(f.id=='forgotResetForm'){e.preventDefault();e.stopImmediatePropagation();let pw=document.getElementById('fpnewpw'),pw2=document.getElementById('fpconfirmpw'),b=document.getElementById('updatePwBtn');pbErr('');if(pw.value.length<6){pbFieldError(pw,'Password must be at least 6 characters.');pw.focus();return}if(pw2.value!==pw.value){pbFieldError(pw2,'Passwords do not match. Please enter the same password in both fields.');pw2.focus();return}if(!pbBusy(b,true))return;try{await sbUser({password:pw.value});pbTick(b);showToast('Password updated. Please login.');let em=localStorage.otp_email||'';pbClearSession();try{sessionStorage.pb_login_email=em;sessionStorage.pb_login_msg='Password updated. Please login.'}catch(e2){}setTimeout(()=>location.href='/login',1000)}catch(x){pbBusy(b,false);pbErr(x.message)}return}
  // auth forms (signup/login/reset)
  let pw=f.querySelector('input[type=password],#pw');if(!pw)return;
  e.preventDefault();e.stopImmediatePropagation();
  let em=f.querySelector('input[type=email]'),b=f.querySelector('button.btn,button:not([type=button])');pbErr('');
  try{
-  if(f.id=='resetform'){if(pw.value.length<6){pbErr('Password must be at least 6 characters.');return}if(!pbBusy(b,true))return;await sbUser({password:pw.value});pbTick(b);showToast('Password updated. Please login.');pbClearSession();setTimeout(()=>location.href='/login',1000);return}
+  if(f.id=='resetform'){if(pw.value.length<6){pbFieldError(pw,'Password must be at least 6 characters.');return}let pw2=document.getElementById('confirmpw');if(pw2&&pw2.value!==pw.value){pbFieldError(pw2,'Passwords do not match. Please enter the same password in both fields.');pw2.focus();return}if(!pbBusy(b,true))return;await sbUser({password:pw.value});pbTick(b);showToast('Password updated. Please login.');pbClearSession();setTimeout(()=>location.href='/login',1000);return}
   if(!em||!em.value.trim()||!pw.value){pbErr('Please enter email and password first.');return}
   if(!pbEmailOk(em.value.trim())){pbErr('Please enter a valid email address.');return}
   if(location.pathname.includes('signup')){
@@ -351,7 +355,7 @@ function pbShowReset(otpForm){
  let sec=otpForm.parentElement;otpForm.style.display='none';let r=document.getElementById('resend');if(r)r.style.display='none';
  let h=sec.querySelector('h2');if(h)h.textContent='Set New Password';
  let form=document.createElement('form');form.id='resetform';form.noValidate=true;
- form.innerHTML='<label for="newpw">New password</label><input type="password" id="newpw" placeholder="Enter new password" autocomplete="new-password" required><button class="btn" style="width:100%">Update Password</button>';
+ form.innerHTML='<label for="newpw">New password<span class="req-star" aria-hidden="true">*</span></label><div style="position:relative"><input type="password" id="newpw" placeholder="Enter new password" autocomplete="new-password" required style="padding-right:44px"><button type="button" aria-label="Show password" onclick="let p=document.getElementById(\'newpw\');let show=p.type==\'password\';p.type=show?\'text\':\'password\';this.querySelector(\'span\').textContent=show?\'visibility_off\':\'visibility\'" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;cursor:pointer"><span class="material-symbols-outlined">visibility</span></button></div><label for="confirmpw" style="margin-top:12px">Confirm password<span class="req-star" aria-hidden="true">*</span></label><div style="position:relative"><input type="password" id="confirmpw" placeholder="Enter confirm password" autocomplete="new-password" required style="padding-right:44px"><button type="button" aria-label="Show password" onclick="let p=document.getElementById(\'confirmpw\');let show=p.type==\'password\';p.type=show?\'text\':\'password\';this.querySelector(\'span\').textContent=show?\'visibility_off\':\'visibility\'" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;cursor:pointer"><span class="material-symbols-outlined">visibility</span></button></div><button class="btn" style="width:100%">Update Password</button>';
  sec.appendChild(form);document.getElementById('newpw').focus();
 }
 
@@ -362,9 +366,10 @@ document.addEventListener('click',async e=>{
  // delete account: cannot be done safely from browser; do not fake it
  if(t.id=='deleteAccount'){e.preventDefault();e.stopImmediatePropagation();showToast('Account deletion is not available online. Please contact support.');return}
  // forgot password
- if(t.id=='forgotlink'){e.preventDefault();let em=document.querySelector('input[type=email]');pbErr('');if(!em||!pbEmailOk(em.value.trim())){pbErr('Please enter your email first.');if(em)em.focus();return}if(t.dataset.busy)return;t.dataset.busy='1';let old=t.textContent;t.textContent='Sending code...';try{await sbAuth('recover',{email:em.value.trim().toLowerCase()});pbSetOtp(em.value.trim().toLowerCase(),'recovery');showToast('Verification code sent to your email');setTimeout(()=>location.href='/otp',700)}catch(x){delete t.dataset.busy;t.textContent=old;pbErr(x.message)}return}
+ if(t.id=='forgotlink'){e.preventDefault();let em=document.querySelector('input[type=email]');try{if(em&&em.value.trim())sessionStorage.pb_forgot_email=em.value.trim().toLowerCase();else sessionStorage.removeItem('pb_forgot_email')}catch(e2){}location.href='/forgot';return}
  // resend OTP with feedback + cooldown
  if(t.id=='resend'){e.preventDefault();let em=localStorage.otp_email,ty=localStorage.otp_type||'signup';if(!em){pbErr('Session expired. Please sign up again.');return}if(!pbBusy(t,true))return;try{if(ty=='recovery')await sbAuth('recover',{email:em});else await sbAuth('resend',{email:em,type:ty});localStorage.otp_time=Date.now();showToast('New code sent to your email');let n=30;t.innerHTML='Resend Code ('+n+'s)';let iv=setInterval(()=>{n--;if(n<=0){clearInterval(iv);pbBusy(t,false)}else t.innerHTML='Resend Code ('+n+'s)'},1000)}catch(x){pbBusy(t,false);pbErr(x.message)}return}
+ if(t.id=='fpResend'){e.preventDefault();let em=localStorage.otp_email;if(!em){pbErr('Session expired. Please enter your email again.');return}if(!pbBusy(t,true))return;try{await sbAuth('recover',{email:em});localStorage.otp_time=Date.now();showToast('New code sent to your email');let n=30;t.innerHTML='Resend Code ('+n+'s)';let iv=setInterval(()=>{n--;if(n<=0){clearInterval(iv);pbBusy(t,false)}else t.innerHTML='Resend Code ('+n+'s)'},1000)}catch(x){pbBusy(t,false);pbErr(x.message)}return}
  // profile: edit email step 1 (new email first, code to new email)
  if(t.id=='editEmail'){e.preventDefault();let flow=document.getElementById('emailFlow');if(flow){flow.style.display='block';let ne=document.getElementById('newEmail2');if(ne)ne.focus()}return}
  if(t.id=='sendEmailCode'){e.preventDefault();let em=(document.getElementById('newEmail2')||{}).value||'';em=em.trim();if(!pbEmailOk(em)){showToast('Please enter a valid new email.');return}if(em===(pbSession().user||{}).email){showToast('This is already your current email.');return}if(!pbBusy(t,true))return;try{await sbUser({email:em});localStorage.pb_new_email=em;let box=document.getElementById('emailCodeBox');if(box)box.style.display='block';showToast('Verification code sent to your new email.');pbBusy(t,false)}catch(x){pbBusy(t,false);showToast(x.message)}return}
@@ -405,3 +410,15 @@ function pbInit49(){
  if(email&&pw)setTimeout(()=>pw.focus(),50);
 }
 if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',pbInit49);else pbInit49();
+
+
+/* update51: forgot password page init - Send OTP button appears after valid email */
+function pbInit51(){
+ if(!location.pathname.includes('forgot'))return;
+ var em=document.getElementById('fpemail'),btn=document.getElementById('sendOtpBtn');if(!em||!btn)return;
+ try{var saved=sessionStorage.pb_forgot_email||'';sessionStorage.removeItem('pb_forgot_email');if(saved)em.value=saved}catch(e){}
+ function toggle(){btn.style.display=pbEmailOk(em.value.trim())?'block':'none'}
+ em.addEventListener('input',toggle);toggle();
+ if(em.value)btn.style.display=pbEmailOk(em.value.trim())?'block':'none';else setTimeout(()=>em.focus(),50);
+}
+if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',pbInit51);else pbInit51();
