@@ -312,7 +312,7 @@ document.addEventListener('submit',async e=>{
  // profile save
  if(f.id=='profileForm'){e.preventDefault();e.stopImmediatePropagation();let v=id=>(document.getElementById(id)||{}).value||'';if(!v('pName').trim()||!v('pPhone').trim()||!v('pAddress').trim()||!v('pCity').trim()){showToast('Please fill name, phone, address and city.');return}localStorage.pb_profile=JSON.stringify({name:v('pName').trim(),phone:v('pPhone').trim(),address:v('pAddress').trim(),city:v('pCity').trim(),postal:v('pPostal').trim()});let b=f.querySelector('button');pbTick(b);showToast('Profile saved');setTimeout(()=>pbBusy(b,false),900);return}
  // email change step 1 (/account/email)
- if(f.id=='emailForm'){e.preventDefault();e.stopImmediatePropagation();let em=document.getElementById('newEmail').value.trim(),b=f.querySelector('button');if(!pbEmailOk(em)){showToast('Please enter a valid new email.');return}if(em===(pbSession().user||{}).email){showToast('This is already your current email.');return}if(!pbBusy(b,true))return;try{await sbUser({email:em});localStorage.pb_new_email=em;let box=document.getElementById('emailCodeBox');if(box)box.style.display='block';showToast('Verification code sent to your new email.');pbBusy(b,false)}catch(x){pbBusy(b,false);showToast(x.message)}return}
+ if(f.id=='emailForm'){e.preventDefault();e.stopImmediatePropagation();pbOpenEmailModal();return}
  // OTP verify
  if(f.id=='otpform'){e.preventDefault();e.stopImmediatePropagation();let c=document.getElementById('otpcode').value.trim(),em=localStorage.otp_email,ty=localStorage.otp_type||'signup',b=f.querySelector('button');pbErr('');if(!/^\d{6}$/.test(c)){pbErr('Please enter the 6-digit code.');return}if(!em){pbErr('Session expired. Please sign up again.');return}if(!pbBusy(b,true))return;try{let d=await sbOtp(em,c,ty);pbSaveSession(d,true);pbTick(b);if(ty=='recovery'){showToast('Code verified. Set a new password.');pbShowReset(f)}else{showToast('Verified successfully');localStorage.removeItem('otp_email');localStorage.removeItem('otp_type');setTimeout(()=>location.href='/account',800)}}catch(x){pbBusy(b,false);if(/expired|invalid/i.test(x.message)){pbErr('This code has expired. We are sending a new code to your email.');document.getElementById('otpcode').value='';try{if(ty=='recovery')await sbAuth('recover',{email:em});else await sbAuth('resend',{email:em,type:ty});localStorage.otp_time=Date.now();showToast('New code sent to your email')}catch(e){pbErr(e.message)}}else pbErr(x.message)}return}
  // forgot password steps (/forgot): email -> Send OTP -> OTP -> new+confirm password
@@ -371,10 +371,10 @@ document.addEventListener('click',async e=>{
  if(t.id=='resend'){e.preventDefault();let em=localStorage.otp_email,ty=localStorage.otp_type||'signup';if(!em){pbErr('Session expired. Please sign up again.');return}if(!pbBusy(t,true))return;try{if(ty=='recovery')await sbAuth('recover',{email:em});else await sbAuth('resend',{email:em,type:ty});localStorage.otp_time=Date.now();showToast('New code sent to your email');let n=30;t.innerHTML='Resend Code ('+n+'s)';let iv=setInterval(()=>{n--;if(n<=0){clearInterval(iv);pbBusy(t,false)}else t.innerHTML='Resend Code ('+n+'s)'},1000)}catch(x){pbBusy(t,false);pbErr(x.message)}return}
  if(t.id=='fpResend'){e.preventDefault();let em=localStorage.otp_email;if(!em){pbErr('Session expired. Please enter your email again.');return}if(!pbBusy(t,true))return;try{await sbAuth('recover',{email:em});localStorage.otp_time=Date.now();showToast('New code sent to your email');let n=30;t.innerHTML='Resend Code ('+n+'s)';let iv=setInterval(()=>{n--;if(n<=0){clearInterval(iv);pbBusy(t,false)}else t.innerHTML='Resend Code ('+n+'s)'},1000)}catch(x){pbBusy(t,false);pbErr(x.message)}return}
  // profile: edit email step 1 (new email first, code to new email)
- if(t.id=='editEmail'){e.preventDefault();let flow=document.getElementById('emailFlow');if(flow){flow.style.display='block';let ne=document.getElementById('newEmail2');if(ne)ne.focus()}return}
- if(t.id=='sendEmailCode'){e.preventDefault();let em=(document.getElementById('newEmail2')||{}).value||'';em=em.trim();if(!pbEmailOk(em)){showToast('Please enter a valid new email.');return}if(em===(pbSession().user||{}).email){showToast('This is already your current email.');return}if(!pbBusy(t,true))return;try{await sbUser({email:em});localStorage.pb_new_email=em;let box=document.getElementById('emailCodeBox');if(box)box.style.display='block';showToast('Verification code sent to your new email.');pbBusy(t,false)}catch(x){pbBusy(t,false);showToast(x.message)}return}
+ if(t.id=='editEmail'){e.preventDefault();e.stopImmediatePropagation();pbOpenEmailModal();return}
+ if(t.id=='sendEmailCode'){e.preventDefault();e.stopImmediatePropagation();pbOpenEmailModal();return}
  // email change step 2: verify code (profile + /account/email share ids)
- if(t.id=='verifyEmailCode'){e.preventDefault();let c=((document.getElementById('emailCode')||{}).value||'').trim(),em=localStorage.pb_new_email;if(!/^\d{6}$/.test(c)){showToast('Please enter the 6-digit code.');return}if(!em){showToast('Please enter your new email first.');return}if(!pbBusy(t,true))return;try{let d=await sbOtp(em,c,'email_change');if(d.access_token)pbSaveSession(d,true);let s=pbSession();if(s.user){s.user.email=em;localStorage.pb_session=JSON.stringify(s)}localStorage.sb_email=em;localStorage.removeItem('pb_new_email');let ce=document.getElementById('currentEmail');if(ce)ce.textContent=em;pbTick(t);showToast('Email changed successfully');setTimeout(()=>{let flow=document.getElementById('emailFlow');if(flow)flow.style.display='none';pbBusy(t,false)},1000)}catch(x){pbBusy(t,false);showToast(x.message)}return}
+ if(t.id=='verifyEmailCode'){e.preventDefault();e.stopImmediatePropagation();pbOpenEmailModal();return}
  // drawer: click outside / overlay closes
  let dr=document.getElementById('drawer');if(dr&&dr.classList.contains('open')&&!dr.contains(t)&&!t.closest('.burger'))dr.classList.remove('open');
 },true);
@@ -465,3 +465,54 @@ function pbInit52(){
  document.addEventListener('keydown',function(e){if(e.key=='Escape'){var m=document.getElementById('pbAccMenu'),b=document.getElementById('pbAccBackdrop');if(m)m.classList.remove('open');if(b)b.classList.remove('open')}});
 }
 if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',pbInit52);else pbInit52();
+
+/* update54: edit email blur modal - confirm old email OTP, then new email OTP (no confirmation link in UI) */
+function pbEmailModalErr(input,msg){var box=input.parentElement.querySelector('.field-error');if(!box){box=document.createElement('div');box.className='field-error';input.after(box)}box.textContent=msg||'';box.style.display=msg?'block':'none';input.classList.toggle('field-invalid',!!msg)}
+function pbOpenEmailModal(){
+ var old=((pbSession().user||{}).email||localStorage.sb_email||'').trim().toLowerCase();
+ if(!pbSession().access_token||!old){showToast('Please login first.');setTimeout(()=>location.href='/login',700);return}
+ var bd=document.getElementById('pbEmailBackdrop');if(bd)bd.remove();
+ bd=document.createElement('div');bd.id='pbEmailBackdrop';bd.className='pb-email-backdrop';
+ bd.innerHTML='<div class="pb-email-modal" role="dialog" aria-modal="true" aria-label="Edit email">'
+ +'<button type="button" class="pb-email-close" aria-label="Close">×</button><h3>Edit Email</h3>'
+ // step 1 old
+ +'<div class="pb-em-step" data-step="1"><p class="pb-em-note">Your current email</p><p class="pb-em-old"></p>'
+ +'<button type="button" class="btn pb-em-full" id="pbConfirmOld">Confirm your email</button></div>'
+ // step 2 old code
+ +'<div class="pb-em-step" data-step="2" style="display:none"><p class="pb-em-note" id="pbOldHint"></p>'
+ +'<label for="pbOldCode">Verification code<span class="req-star">*</span></label>'
+ +'<input id="pbOldCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Enter 6-digit code" required>'
+ +'<button type="button" class="btn pb-em-full" id="pbVerifyOld">Verify Code</button>'
+ +'<button type="button" class="btn pb-em-ghost" id="pbResendOld">Resend Code</button></div>'
+ // step 3 new email
+ +'<div class="pb-em-step" data-step="3" style="display:none">'
+ +'<label for="pbNewEmail">New email<span class="req-star">*</span></label>'
+ +'<input type="email" id="pbNewEmail" placeholder="Enter new email" autocomplete="email" inputmode="email" required>'
+ +'<button type="button" class="btn pb-em-full" id="pbSendNew">Send OTP</button></div>'
+ // step 4 new code
+ +'<div class="pb-em-step" data-step="4" style="display:none"><p class="pb-em-note" id="pbNewHint"></p>'
+ +'<label for="pbNewCode">Enter 6-digit code sent to your new email<span class="req-star">*</span></label>'
+ +'<input id="pbNewCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Enter 6-digit code" required>'
+ +'<button type="button" class="btn pb-em-full" id="pbVerifyNew">Verify Code</button>'
+ +'<button type="button" class="btn pb-em-ghost" id="pbResendNew">Resend Code</button></div>'
+ +'</div>';
+ document.body.appendChild(bd);
+ bd.querySelector('.pb-em-old').textContent=old;
+ var flow=document.getElementById('emailFlow');if(flow)flow.style.display='none';
+ function step(n){bd.querySelectorAll('.pb-em-step').forEach(x=>x.style.display=x.dataset.step==n?'block':'none');var inp=bd.querySelector('[data-step="'+n+'"] input');if(inp)setTimeout(()=>inp.focus(),50)}
+ function close(){bd.remove();document.removeEventListener('keydown',esc)}
+ function esc(e){if(e.key=='Escape')close()}
+ document.addEventListener('keydown',esc);
+ bd.addEventListener('click',e=>{if(e.target===bd)close()});
+ bd.querySelector('.pb-email-close').onclick=close;
+ function cooldown(btn){var n=30;btn.disabled=true;var label=btn.dataset.label||btn.innerHTML;btn.dataset.label=label;btn.innerHTML='Resend Code ('+n+'s)';var iv=setInterval(()=>{n--;if(n<=0){clearInterval(iv);btn.disabled=false;btn.innerHTML=label}else btn.innerHTML='Resend Code ('+n+'s)'},1000)}
+ async function sendOld(btn){if(btn&&!pbBusy(btn,true))return false;try{await sbAuth('otp',{email:old,create_user:false});showToast('Verification code sent to your email');if(btn)pbBusy(btn,false);return true}catch(x){if(btn)pbBusy(btn,false);showToast(x.message);return false}}
+ bd.querySelector('#pbConfirmOld').onclick=async e=>{var b=e.currentTarget;if(await sendOld(b)){bd.querySelector('#pbOldHint').textContent='Code sent to '+old+'. Please enter it soon, it expires quickly. Please check your spam folder too.';step(2)}};
+ bd.querySelector('#pbResendOld').onclick=async e=>{var b=e.currentTarget;if(await sendOld(null))cooldown(b)};
+ bd.querySelector('#pbVerifyOld').onclick=async e=>{var b=e.currentTarget,inp=bd.querySelector('#pbOldCode'),c=inp.value.trim();pbEmailModalErr(inp,'');if(!/^\d{6}$/.test(c)){pbEmailModalErr(inp,'Please enter the 6-digit code.');inp.focus();return}if(!pbBusy(b,true))return;try{var d=await sbOtp(old,c,'email');if(d.access_token)pbSaveSession(d,true);pbTick(b);showToast('Email confirmed');setTimeout(()=>step(3),500)}catch(x){pbBusy(b,false);pbEmailModalErr(inp,/expired|invalid/i.test(x.message)?'This code is invalid or has expired. Please try again or resend a new code.':x.message);inp.focus()}};
+ var newEmail='';
+ async function sendNew(btn){var inp=bd.querySelector('#pbNewEmail');newEmail=inp.value.trim().toLowerCase();pbEmailModalErr(inp,'');if(!pbEmailOk(newEmail)){pbEmailModalErr(inp,'Please enter a valid new email.');inp.focus();return false}if(newEmail===old){pbEmailModalErr(inp,'This is already your current email.');inp.focus();return false}if(btn&&!pbBusy(btn,true))return false;try{await sbUser({email:newEmail});localStorage.pb_new_email=newEmail;showToast('Verification code sent to your new email');if(btn)pbBusy(btn,false);return true}catch(x){if(btn)pbBusy(btn,false);pbEmailModalErr(inp,x.message);return false}}
+ bd.querySelector('#pbSendNew').onclick=async e=>{if(await sendNew(e.currentTarget)){bd.querySelector('#pbNewHint').textContent='Code sent to '+newEmail+'. Please enter it soon, it expires quickly. Please check your spam folder too.';step(4)}};
+ bd.querySelector('#pbResendNew').onclick=async e=>{var b=e.currentTarget;if(await sendNew(null))cooldown(b)};
+ bd.querySelector('#pbVerifyNew').onclick=async e=>{var b=e.currentTarget,inp=bd.querySelector('#pbNewCode'),c=inp.value.trim();pbEmailModalErr(inp,'');if(!/^\d{6}$/.test(c)){pbEmailModalErr(inp,'Please enter the 6-digit code.');inp.focus();return}if(!newEmail){step(3);return}if(!pbBusy(b,true))return;try{var d=await sbOtp(newEmail,c,'email_change');if(d.access_token)pbSaveSession(d,true);var s=pbSession();if(s.user){s.user.email=newEmail;try{localStorage.pb_session=JSON.stringify(s)}catch(e2){}}localStorage.sb_email=newEmail;localStorage.removeItem('pb_new_email');var ce=document.getElementById('currentEmail');if(ce)ce.textContent=newEmail;pbTick(b);showToast('Email changed successfully');setTimeout(close,900)}catch(x){pbBusy(b,false);pbEmailModalErr(inp,/expired|invalid/i.test(x.message)?'This code is invalid or has expired. Please try again or resend a new code.':x.message);inp.focus()}};
+}
