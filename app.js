@@ -61,7 +61,7 @@ function pbInit(){
  document.querySelectorAll('#drawer a').forEach(a=>{let tx=a.textContent.trim();if(['Gadgets','Kitchen','Beauty','Home','Fashion','Electronics','Health','Toys'].includes(tx))a.href='/collection?cat='+encodeURIComponent(tx);if(tx=='Contact Us')a.href='/contact'});
  document.querySelectorAll('footer a').forEach(a=>{let tx=a.textContent.trim();if(tx=='Refund')a.href='/refund-policy';if(tx=='Privacy Policy')a.href='/privacy-policy';if(tx=='Terms of Service')a.href='/terms'});
  let foot=document.querySelector('footer .foot');
- if(foot&&!foot.dataset.done){foot.dataset.done=1;foot.innerHTML='<div><b>PakBazaar</b><p style="line-height:1.7">Quality products delivered across Pakistan.<br>Cash on Delivery - pay at your doorstep.</p><p>Email: <a href="mailto:support@pakbazaar.eu.cc">support@pakbazaar.eu.cc</a></p></div><div><b>Shop</b><br><a href="/collection">Shop All</a><br><a href="/wishlist">Wishlist</a><br><a href="/cart">Cart</a><br><a href="/checkout">Checkout</a></div><div><b>Help</b><br><a href="/about">About Us</a><br><a href="/contact">Contact Us</a><br><a href="/refund-policy">Refund Policy</a><br><a href="/privacy-policy">Privacy Policy</a><br><a href="/terms">Terms of Service</a></div><div><b>Stay updated</b><p>New products and offers by email.</p><form onsubmit="event.preventDefault();showToast(\'Thanks for subscribing\');this.reset()" style="display:flex;gap:6px"><input type="email" required placeholder="Email" style="min-width:0"><button class="btn">Join</button></form><p style="margin-top:12px">Payment: Cash on Delivery</p></div><div style="grid-column:1/-1;border-top:1px solid rgba(255,255,255,.25);padding-top:14px">PakBazaar © 2026. All rights reserved.</div>'}
+ if(foot&&!foot.dataset.done){foot.dataset.done=1;foot.innerHTML='<div><b>PakBazaar</b><p style="line-height:1.7">Quality products delivered across Pakistan.<br>Cash on Delivery - pay at your doorstep.</p><p>Email: <a href="mailto:support@pakbazaar.eu.cc">support@pakbazaar.eu.cc</a></p></div><div><b>Shop</b><br><a href="/collection">Shop All</a><br><a href="/wishlist">Wishlist</a><br><a href="/cart">Cart</a><br><a href="/checkout">Checkout</a></div><div><b>Help</b><br><a href="/about">About Us</a><br><a href="/contact">Contact Us</a><br><a href="/refund-policy">Refund Policy</a><br><a href="/privacy-policy">Privacy Policy</a><br><a href="/terms">Terms of Service</a></div><div><b>Stay updated</b><p>New products and offers by email.</p><form onsubmit="event.preventDefault();showToast(\'Thanks for subscribing\');this.reset()" style="display:flex;gap:6px"><input type="email" required placeholder="Email *" aria-label="Email address" style="min-width:0"><button class="btn">Join</button></form><p style="margin-top:12px">Payment: Cash on Delivery</p></div><div style="grid-column:1/-1;border-top:1px solid rgba(255,255,255,.25);padding-top:14px">PakBazaar © 2026. All rights reserved.</div>'}
  if(!document.querySelector('footer')&&document.querySelector('section')){let f=document.createElement('footer');f.innerHTML='<div class="foot"></div>';document.body.appendChild(f);pbInit36();return}
  // home category tiles (no repeated product grids)
  let catsEl=document.getElementById('cats');
@@ -218,3 +218,17 @@ function pbInit45(){
  },true);
 }
 if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',pbInit45);else pbInit45();
+
+/* update46: required star markers on all forms */
+function pbInit46(){
+ document.querySelectorAll('input[required],textarea[required],select[required]').forEach(function(el){
+  if(el.type=='checkbox'||el.type=='radio'||el.type=='hidden')return;
+  el.setAttribute('aria-required','true');
+  var lab=el.id?document.querySelector('label[for="'+el.id+'"]'):null;
+  if(!lab)lab=el.closest('label');
+  if(!lab){var n=el.previousElementSibling;while(n&&n.tagName!='LABEL'&&n.tagName!='INPUT'&&n.tagName!='TEXTAREA'&&n.tagName!='SELECT')n=n.previousElementSibling;if(n&&n.tagName=='LABEL')lab=n}
+  if(lab){if(!lab.querySelector('.req-star')){var st=document.createElement('span');st.className='req-star';st.setAttribute('aria-hidden','true');st.textContent='*';lab.appendChild(st)}}
+  else if(el.placeholder&&el.placeholder.indexOf('*')<0)el.placeholder=el.placeholder+' *';
+ });
+}
+if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(pbInit46,60)});else setTimeout(pbInit46,60);
