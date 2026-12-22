@@ -100,8 +100,8 @@ function pbCheckout36(){
  let inputs=form.querySelectorAll('input');
  // email, news, first,last,address,city,postal,phone...
  if(email&&inputs[0]&&!inputs[0].value)inputs[0].value=email;
- let name=(prof.name||'').split(' ');
- let vals=[null,null,name[0]||'',name.slice(1).join(' '),prof.address||'',prof.city||'',prof.postal||'',prof.phone||''];
+ let meta=(sess&&sess.user&&sess.user.user_metadata)||{};
+ let vals=[null,null,prof.name||meta.full_name||meta.name||'',prof.address||'',prof.city||'',prof.postal||'',prof.phone||''];
  vals.forEach((v,k)=>{if(v&&inputs[k]&&!inputs[k].value)inputs[k].value=v});
  let x=pbTotals(),n=cartItems().reduce((s,i)=>s+i.q,0);
  let st=document.getElementById('sumtotal');
@@ -114,7 +114,8 @@ if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',p
 const _rac36=renderAllCart;renderAllCart=function(){_rac36();pbCartTotalLine();if(location.pathname.includes('checkout')&&document.getElementById('sumtotal'))pbCheckout36()};
 async function pbPlaceOrder(form){let btn=form.querySelector('button.btn');if(btn&&btn.disabled)return;let inp=form.querySelectorAll('input');let items=cartItems().map(x=>({name:P[x.i][0],category:P[x.i][1],qty:x.q,quantity:x.q,price:P[x.i][2]}));if(!items.length){showToast('Your cart is empty');return}
  if(btn){btn.disabled=true;btn.innerHTML='<span class="pb-spin"></span>Placing order...'}
- let x=pbTotals(),order={id:'PB'+Date.now(),status:'received',total:x.total,subtotal:x.sub,discount:x.d,coupon:'',items,date:new Date().toISOString(),customer:{email:inp[0].value,name:(inp[2].value+' '+inp[3].value).trim(),address:inp[4].value,city:inp[5].value,postal:inp[6].value,phone:inp[7].value}};
+ let x=pbTotals(),order={id:'PB'+Date.now(),status:'received',total:x.total,subtotal:x.sub,discount:x.d,coupon:'',items,date:new Date().toISOString(),customer:{email:inp[0].value.trim(),name:inp[2].value.trim(),address:inp[3].value.trim(),city:inp[4].value.trim(),postal:inp[5].value.trim(),phone:inp[6].value.trim()}};
+ if(inp[7]&&inp[7].checked){try{let pp=JSON.parse(localStorage.pb_profile||'{}');pp.name=order.customer.name;pp.phone=order.customer.phone;pp.address=order.customer.address;pp.city=order.customer.city;pp.postal=order.customer.postal;localStorage.pb_profile=JSON.stringify(pp)}catch(e){}}
  let o=JSON.parse(localStorage.pb_orders||'[]');o.push(order);localStorage.pb_orders=JSON.stringify(o);localStorage.pb_last_order=JSON.stringify(order);
  try{await fetch(SB_URL+'/functions/v1/order-email',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({to:order.customer.email,customerName:order.customer.name,orderId:order.id,items:items.map(i=>({name:i.name,quantity:i.qty,price:i.price})),total:order.total})})}catch(e){}
  if(btn)btn.innerHTML='<span class="pb-check">✓</span> Order placed';
@@ -152,7 +153,7 @@ function pbInit37(){
    let last={};try{last=(JSON.parse(localStorage.pb_last_order||'{}').customer)||{}}catch(e){}
    let meta=(sess&&sess.user&&sess.user.user_metadata)||{};
    let full=prof.name||meta.full_name||meta.name||last.name||'';
-   let vals={2:full.split(' ')[0]||'',3:full.split(' ').slice(1).join(' '),4:prof.address||last.address||'',5:prof.city||last.city||'',6:prof.postal||last.postal||'',7:prof.phone||last.phone||''};
+   let vals={2:full,3:prof.address||last.address||'',4:prof.city||last.city||'',5:prof.postal||last.postal||'',6:prof.phone||last.phone||''};
    let inputs=form.querySelectorAll('input');Object.entries(vals).forEach(([k,v])=>{if(v&&inputs[k]&&!inputs[k].value)inputs[k].value=v});
    if(!form.querySelector('.pb-co')){let wrap=document.createElement('div');wrap.className='pb-co';let main=document.createElement('div');let aside=document.createElement('aside');aside.className='pb-aside';
     let sticky=document.getElementById('sticky-sum');if(sticky)aside.appendChild(sticky);
@@ -574,8 +575,8 @@ function pbInit55(){
  var box=document.getElementById('addAddressBox'),form=document.getElementById('addressForm');
  if(box)box.onclick=()=>{box.style.display='none';form.style.display='block';var p=pbProf();['pPhone','pAddress','pCity','pPostal'].forEach(id=>{var el=document.getElementById(id);if(el)el.value=p[{pPhone:'phone',pAddress:'address',pCity:'city',pPostal:'postal'}[id]]||''});document.getElementById('pPhone').focus()};
  var cancel=document.getElementById('cancelAddress');if(cancel)cancel.onclick=()=>{form.style.display='none';pbRenderProfile()};
- var del=document.getElementById('deleteAddress');if(del)del.onclick=()=>{pbConfirmDelete('Delete Address','Are you sure you want to delete this address?','Delete Address',()=>{var p=pbProf();delete p.phone;delete p.address;delete p.city;delete p.postal;pbSaveProf(p);pbRenderProfile();showToast('Address deleted')})};
- if(form)form.onsubmit=e=>{e.preventDefault();var ok=true;['pPhone','pAddress','pCity'].forEach(id=>{var el=document.getElementById(id);if(!el.value.trim()){pbFieldError(el,el.previousElementSibling?el.previousElementSibling.textContent.replace('*','').trim()+' is required.':'This field is required.');ok=false}});if(!ok)return;var p=pbProf();p.phone=document.getElementById('pPhone').value.trim();p.address=document.getElementById('pAddress').value.trim();p.city=document.getElementById('pCity').value.trim();p.postal=document.getElementById('pPostal').value.trim();pbSaveProf(p);form.style.display='none';pbRenderProfile();showToast('Address saved')};
+ var del=document.getElementById('deleteAddress');if(del)del.onclick=()=>{pbConfirmDelete('Delete Address','Are you sure you want to delete this address?','Delete Address',()=>{var p=pbProf();delete p.phone;delete p.address;delete p.city;delete p.postal;delete p.country;pbSaveProf(p);pbRenderProfile();showToast('Address deleted')})};
+ if(form)form.onsubmit=e=>{e.preventDefault();var ok=true;['pPhone','pAddress','pCity'].forEach(id=>{var el=document.getElementById(id);if(!el.value.trim()){pbFieldError(el,el.previousElementSibling?el.previousElementSibling.textContent.replace('*','').trim()+' is required.':'This field is required.');ok=false}});if(!ok)return;var p=pbProf();p.phone=document.getElementById('pPhone').value.trim();p.address=document.getElementById('pAddress').value.trim();p.city=document.getElementById('pCity').value.trim();p.postal=document.getElementById('pPostal').value.trim();p.country='Pakistan';pbSaveProf(p);form.style.display='none';pbRenderProfile();showToast('Address saved')};
  var cn=document.getElementById('changeName');
  if(cn)cn.onclick=()=>{var p=pbProf(),cur=p.name||((pbSession().user||{}).user_metadata||{}).full_name||'';
   var m=pbModal('Change Full Name','<label for="pbNewName">Full name<span class="req-star">*</span></label><input id="pbNewName" autocomplete="name" required><button type="button" class="btn pb-em-full" id="pbSaveName">Save Name</button>');
@@ -685,3 +686,27 @@ add=function(i){
  updateCount();openCart();
 };
 if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',pbSyncCheckoutBtn);else pbSyncCheckoutBtn();
+
+/* update67: checkout single Full name; saved account address is used automatically */
+function pbInit67(){
+ if(!location.pathname.includes('checkout'))return;
+ var prof={};try{prof=JSON.parse(localStorage.pb_profile||'{}')}catch(e){}
+ var sess=null;try{sess=JSON.parse(localStorage.pb_session||sessionStorage.pb_session||'null')}catch(e){}
+ var meta=(sess&&sess.user&&sess.user.user_metadata)||{};
+ var set=function(id,v){var el=document.getElementById(id);if(el&&v)el.value=v};
+ set('coName',prof.name||meta.full_name||meta.name||'');
+ if(prof.address&&prof.address.trim()){
+  set('coAddress',prof.address);set('coCity',prof.city);set('coPostal',prof.postal);set('coPhone',prof.phone);
+  if(!document.getElementById('savedAddrNote')){
+   var note=document.createElement('p');note.id='savedAddrNote';
+   note.style.cssText='background:#eef6f0;border:1px solid #14532d;color:#14532d;padding:10px 12px;margin:0 0 14px;font-size:14px;line-height:1.5';
+   note.textContent='Using your saved address from your account.';
+   var nameLab=document.querySelector('label[for="coName"]');
+   var countryLab=null;
+   document.querySelectorAll('label').forEach(function(l){if(l.textContent.replace(/\*/g,'').trim()=='Country')countryLab=l});
+   var anchor=countryLab||nameLab;
+   if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(note,anchor);
+  }
+ }
+}
+if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',function(){pbInit67();setTimeout(pbInit67,120)});else{pbInit67();setTimeout(pbInit67,120)}
