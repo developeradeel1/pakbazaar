@@ -219,7 +219,7 @@ function pbInit36(){
    prod.appendChild(x);prod.innerHTML=prod.innerHTML.replace(/1-3 days/g,'1 working day').replace(/Product ID 1001/g,'SKU PB-'+(1001+i))}}
  // cart page extras
  if(location.pathname.includes('cart')){let sec=document.querySelector('section');sec.style.paddingTop='28px';
-  if(sec&&!document.getElementById('couponbox')){let c=document.createElement('div');c.id='couponbox';c.style.margin='18px 0';c.innerHTML='<label>Coupon code</label><div style="display:flex;gap:8px;max-width:420px"><input id="couponin" placeholder="Coupon code" value="'+(localStorage.pb_coupon||'')+'" style="flex:1"><button class="btn" type="button" onclick="pbApplyCoupon()">Apply</button></div><p style="margin-top:14px"><a href="/collection">Continue shopping</a></p>';sec.appendChild(c);pbCartTotalLine()}}
+  if(sec&&!document.getElementById('pb-cont')){let c=document.createElement('p');c.id='pb-cont';c.style.margin='18px 0';c.innerHTML='<a href="/collection">Continue shopping</a>';sec.appendChild(c);pbCartTotalLine()}}
  // checkout extras
  if(location.pathname.includes('checkout'))pbCheckout36();
  pbRenderWish();
@@ -240,8 +240,6 @@ function pbCheckout36(){
  let name=(prof.name||'').split(' ');
  let vals=[null,null,name[0]||'',name.slice(1).join(' '),prof.address||'',prof.city||'',prof.postal||'',prof.phone||''];
  vals.forEach((v,k)=>{if(v&&inputs[k]&&!inputs[k].value)inputs[k].value=v});
- if(!document.getElementById('couponbox')){let c=document.createElement('div');c.id='couponbox';c.innerHTML='<h2 style="margin:26px 0 12px">Coupon</h2><div style="display:flex;gap:8px"><input id="couponin" placeholder="Coupon code" value="'+(localStorage.pb_coupon||'')+'" style="flex:1"><button class="btn" type="button" onclick="pbApplyCoupon()">Apply</button></div>';
-  let sum=document.getElementById('summary');if(sum)sum.before(c)}
  let x=pbTotals(),n=cartItems().reduce((s,i)=>s+i.q,0);
  let st=document.getElementById('sumtotal');
  if(st)st.innerHTML='Subtotal ('+n+' items): Rs '+x.sub.toLocaleString()+'<br>Shipping: FREE'+(x.d?'<br>Discount: -Rs '+x.d.toLocaleString():'')+'<br><b>Total: Rs '+x.total.toLocaleString()+'</b>';
@@ -296,7 +294,7 @@ function pbInit37(){
    if(!form.querySelector('.pb-co')){let wrap=document.createElement('div');wrap.className='pb-co';let main=document.createElement('div');let aside=document.createElement('aside');aside.className='pb-aside';
     let sticky=document.getElementById('sticky-sum');if(sticky)aside.appendChild(sticky);
     let nodes=[...form.childNodes];let inAside=false;
-    nodes.forEach(n=>{if(n.nodeType==1&&(n.id=='couponbox'||n.id=='summary'||n.id=='sumtotal'||(n.tagName=='H3'&&n.textContent.includes('Order Summary'))||(n.tagName=='BUTTON'&&n.textContent.includes('Complete order'))))inAside=true;(inAside?aside:main).appendChild(n)});
+    nodes.forEach(n=>{if(n.nodeType==1&&(n.id=='summary'||n.id=='sumtotal'||(n.tagName=='H3'&&n.textContent.includes('Order Summary'))||(n.tagName=='BUTTON'&&n.textContent.includes('Complete order'))))inAside=true;(inAside?aside:main).appendChild(n)});
     wrap.append(main,aside);form.appendChild(wrap)}
    let sec=document.querySelector('section');if(sec)sec.style.maxWidth='1100px'}}
  // contact form inline feedback + validation
@@ -306,3 +304,7 @@ function pbInit37(){
    let m=document.createElement('p');m.className='pb-msg';m.style.display='block';m.textContent='Message sent. We will reply soon at your email address.';form.after(m);form.reset();showToast('Message sent. We will reply soon.')}}}
 }
 if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(pbInit37,0));else setTimeout(pbInit37,0);
+
+/* update39 */
+function pbInit39(){localStorage.removeItem('pb_coupon');document.querySelectorAll('#couponbox').forEach(e=>e.remove());document.querySelectorAll('a[href="/account/coupons"]').forEach(e=>e.remove());if(location.pathname.includes('checkout')&&!cartItems().length){let f=document.querySelector('form');if(f){let b=[...f.querySelectorAll('button')].find(x=>x.textContent.includes('Complete'));if(b){b.disabled=true;b.textContent='Your cart is empty'}let m=document.createElement('p');m.innerHTML='Your cart is empty. <a href="/collection">Shop all products</a>';f.prepend(m)}}}
+if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(pbInit39,0));else setTimeout(pbInit39,0);
