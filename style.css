@@ -138,3 +138,13 @@ label{display:block;margin:12px 0 6px}
 button.btn:disabled{opacity:.75;cursor:wait}
 #err{border-radius:6px}
 .drawer.open{box-shadow:0 0 0 100vmax rgba(0,0,0,.45)}
+
+/* update36 */
+.foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:28px}
+.foot a{color:#fff;line-height:2}
+.thumbs{display:flex;gap:8px;overflow-x:auto;padding:8px 0}
+.thumbs img{width:64px;height:64px;object-fit:cover;cursor:pointer;flex:0 0 auto}
+.thumbs img.active{outline:2px solid #14532d}
+.gal{position:relative}.gal-btn{position:absolute;top:42%;z-index:3;width:40px;height:40px;border-radius:50%;border:1px solid #ddd;background:#fff;font-size:22px;cursor:pointer}
+.gal-btn.left{left:10px}.gal-btn.right{right:10px}
+.slideshow{position:relative}.slide-text{max-width:560px}

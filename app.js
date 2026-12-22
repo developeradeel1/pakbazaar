@@ -11,15 +11,15 @@ const P=[
 ["Anti-Theft Sling Bag","Fashion",2799,3899,img("photo-1553062407-98eeb64c6a62")],
 ["A9 Mini WiFi Camera","Electronics",1899,2799,img("photo-1557862921-37829c790f19")],
 ["Massage Gun","Health",2999,4299,img("photo-1544161515-4ab6ce6db874")],
-["8 in 1 Makeup Deal","Beauty",3438,4599,img("photo-1522335789203-aabd1fc54bc9")],
-["Ladies Jewellery Watch","Fashion",2780,3699,img("photo-1523170335258-f5ed11844a49")],
-["Finger Projector Torch Kids","Toys",458,699,img("photo-1515488042361-ee00e0ddd4e4")],
-["Dish Cleaning Brush","Kitchen",610,899,img("photo-1585421514738-01798e348b17")],
-["Spider Shooter Gloves Toy","Toys",1218,1799,img("photo-1558060370-d644479cb6f7")],
-["Aluminium Laptop Stand","Gadgets",1278,1899,img("photo-1496181133206-80ce9b88a853")],
-["9-Hole Clothes Hanger","Home",706,999,img("photo-1445205170230-053b83016050")],
-["Electric Heating Belt","Health",2790,3999,img("photo-1571019613454-1cb2f99b2d8b")],
-["P47 Bluetooth Headphones","Electronics",1926,2799,img("photo-1505740420928-5e560c06d30e")],
+["8 in 1 Makeup Deal","Beauty",3449,4599,img("photo-1522335789203-aabd1fc54bc9")],
+["Ladies Jewellery Watch","Fashion",2799,3699,img("photo-1523170335258-f5ed11844a49")],
+["Finger Projector Torch Kids","Toys",449,699,img("photo-1515488042361-ee00e0ddd4e4")],
+["Dish Cleaning Brush","Kitchen",599,899,img("photo-1585421514738-01798e348b17")],
+["Spider Shooter Gloves Toy","Toys",1199,1799,img("photo-1558060370-d644479cb6f7")],
+["Aluminium Laptop Stand","Gadgets",1249,1899,img("photo-1496181133206-80ce9b88a853")],
+["9-Hole Clothes Hanger","Home",699,999,img("photo-1445205170230-053b83016050")],
+["Electric Heating Belt","Health",2799,3999,img("photo-1571019613454-1cb2f99b2d8b")],
+["P47 Bluetooth Headphones","Electronics",1899,2799,img("photo-1505740420928-5e560c06d30e")],
 ["Quilted Wristlet Purse","Fashion",2250,3199,img("photo-1584917865442-de89df76afd3")]];
 function cards(el,list){el.innerHTML=list.map(p=>`<div class="card" onclick="location.href='/product/?i=${P.indexOf(p)}'" style="cursor:pointer"><img src="${p[4]}" alt="${p[0]}" loading="eager" fetchpriority="high"><div class="in"><span class="badge">Sale</span><h3 style="margin:10px 0;font-size:16px">${p[0]}</h3><div class="price">Rs ${p[2].toLocaleString()} <span class="old">Rs ${p[3].toLocaleString()}</span></div><button class="btn" style="width:100%" onclick="event.stopPropagation();add(${P.indexOf(p)})">Add to cart</button></div></div>`).join('')}
 function add(i){let c=JSON.parse(localStorage.cart||'[]');c.push(i);localStorage.cart=JSON.stringify(c);updateCount();showToast('Added to cart successfully')}
@@ -85,7 +85,7 @@ const IMGS2=[["/images/01-gps-tracker/01.jpg", "/images/01-gps-tracker/02.jpg", 
 // Central header/menu/footer: change here, applies to every page
 document.addEventListener('DOMContentLoaded',()=>{
  let bar=document.querySelector('.bar'),head=document.querySelector('header'),foot=document.querySelector('footer');
- if(bar)bar.innerHTML='<div class="mq-track"><span>40% Off On Sale</span><span>Cash on Delivery All Over Pakistan</span><span>Free Exchange on Damaged Products</span><span>Delivery in 2-4 Working Days</span><span>40% Off On Sale</span><span>Cash on Delivery All Over Pakistan</span><span>Free Exchange on Damaged Products</span><span>Delivery in 2-4 Working Days</span></div>';
+ if(bar)bar.innerHTML='<div class="mq-track"><span>Sale - Up to 35% Off</span><span>Cash on Delivery All Over Pakistan</span><span>Free Exchange on Damaged Products</span><span>Delivery in 2-4 Working Days</span><span>Sale - Up to 35% Off</span><span>Cash on Delivery All Over Pakistan</span><span>Free Exchange on Damaged Products</span><span>Delivery in 2-4 Working Days</span></div>';
  if(foot)foot.innerHTML='<div class="foot"><div><a href="/">Home</a></div><div>PakBazaar © 2026. All rights reserved.</div><div><a href="/about">Refund</a> <a href="/about">Privacy Policy</a> <a href="/about">Terms of Service</a></div></div>';
 });
 
@@ -180,3 +180,81 @@ document.addEventListener('DOMContentLoaded',()=>{
  let hint=document.getElementById('otphint');if(hint&&localStorage.otp_email)hint.textContent='Code sent to '+localStorage.otp_email+'. It expires in 2 minutes. Please check your spam folder too.';
 });
 document.addEventListener('submit',e=>{if(!location.pathname.includes('checkout'))return;let b=e.target.querySelector('button');if(b&&e.target.checkValidity())pbBusy(b,true)});
+
+/* update36 audit fixes */
+function pbWish(){return JSON.parse(localStorage.wish||'[]')}
+cards=function(el,list){if(!el)return;if(!list.length){el.innerHTML='<p style="grid-column:1/-1;padding:30px 0">No products found. <a href="/collection">View all products</a></p>';return}let w=pbWish();el.innerHTML=list.map(p=>{let i=P.indexOf(p),off=Math.round((1-p[2]/p[3])*100);return `<div class="card" onclick="location.href='/product/?i=${i}'" style="cursor:pointer;position:relative"><button aria-label="Add to wishlist" title="Wishlist" onclick="event.stopPropagation();toggleWish(${i})" style="position:absolute;top:8px;right:8px;z-index:2;background:#fff;border:1px solid #ddd;border-radius:50%;width:36px;height:36px;cursor:pointer;color:${w.includes(i)?'#b91c1c':'#555'}"><span class="material-symbols-outlined" style="font-size:20px;vertical-align:-4px">favorite</span></button><img src="${p[4]}" alt="${p[0]}" loading="eager"><div class="in"><span class="badge">-${off}%</span> <span style="font-size:12px;color:#666">${p[1]}</span><h3 style="margin:10px 0 4px;font-size:16px">${p[0]}</h3><div style="font-size:12px;color:#888">No reviews yet</div><div class="price" style="margin:8px 0">Rs ${p[2].toLocaleString()} <span class="old">Rs ${p[3].toLocaleString()}</span></div><button class="btn" style="width:100%" onclick="event.stopPropagation();add(${i})">Add to cart</button></div></div>`}).join('')};
+const _tw=toggleWish;toggleWish=function(i){_tw(i);document.querySelectorAll('.grid').forEach(g=>{});if(location.pathname.includes('wishlist'))pbRenderWish();else if(document.getElementById('g')&&location.pathname.includes('collection'))applyFilter();else if(document.getElementById('g'))cards(document.getElementById('g'),P.slice(0,4))};
+function pbRenderWish(){let g=document.getElementById('wishgrid');if(!g)return;let w=pbWish();document.getElementById('wishempty').style.display=w.length?'none':'block';cards(g,w.map(i=>P[i]).filter(Boolean))}
+cartRow=function(x){let p=P[x.i];return '<div class="cart-row"><img src="'+p[4]+'" alt="'+p[0]+'"><div class="cart-info"><b>'+p[0]+'</b><span>Rs '+p[2].toLocaleString()+'</span><div class="qty"><button aria-label="Decrease" onclick="setQty('+x.i+','+(x.q-1)+')">−</button><span>'+x.q+'</span><button aria-label="Increase" onclick="setQty('+x.i+','+(x.q+1)+')">+</button></div></div><div class="cart-side"><button aria-label="Remove item" title="Remove" onclick="removeItem('+x.i+')" style="background:none;border:0;font-size:20px;cursor:pointer">×</button><b>Rs '+(p[2]*x.q).toLocaleString()+'</b></div></div>'};
+function pbCoupon(){return localStorage.pb_coupon=='WELCOME10'?0.10:0}
+function pbTotals(){let sub=cartTotal(),d=Math.round(sub*pbCoupon());return{sub,d,total:sub-d}}
+function pbInit36(){
+ let hi=document.querySelector('.head-icons');
+ if(hi&&!document.getElementById('searchicon')){let a=document.createElement('a');a.id='searchicon';a.href='/collection';a.title='Search';a.innerHTML='<span class="material-symbols-outlined">search</span>';a.onclick=e=>{e.preventDefault();let bar=document.getElementById('searchbar');if(bar){bar.style.display=bar.style.display=='block'?'none':'block';bar.querySelector('input').focus()}};hi.insertBefore(a,hi.firstChild);
+  let bar=document.createElement('div');bar.id='searchbar';bar.style.cssText='display:none;padding:12px 24px;background:#fff;border-bottom:1px solid #e5e5e5';bar.innerHTML='<form action="/collection" style="display:flex;gap:8px;max-width:700px;margin:auto"><input name="q" placeholder="Search products..." style="flex:1"><button class="btn">Search</button></form>';document.querySelector('header').after(bar)}
+ let wi=document.getElementById('wishicon');if(wi){wi.href='/wishlist';wi.onclick=null}
+ let logo=document.querySelector('.logo-wrap');if(logo){logo.style.cursor='pointer';logo.onclick=()=>location.href='/'}
+ document.querySelectorAll('#drawer a').forEach(a=>{let tx=a.textContent.trim();if(['Gadgets','Kitchen','Beauty','Home','Fashion','Electronics','Health','Toys'].includes(tx))a.href='/collection?cat='+encodeURIComponent(tx);if(tx=='Contact Us')a.href='/contact'});
+ document.querySelectorAll('footer a').forEach(a=>{let tx=a.textContent.trim();if(tx=='Refund')a.href='/refund-policy';if(tx=='Privacy Policy')a.href='/privacy-policy';if(tx=='Terms of Service')a.href='/terms'});
+ let foot=document.querySelector('footer .foot');
+ if(foot&&!foot.dataset.done){foot.dataset.done=1;foot.innerHTML='<div><b>PakBazaar</b><p style="line-height:1.7">Quality products delivered across Pakistan.<br>Cash on Delivery - pay at your doorstep.</p><p>Email: <a href="mailto:support@pakbazaar.eu.cc">support@pakbazaar.eu.cc</a></p></div><div><b>Shop</b><br><a href="/collection">Shop All</a><br><a href="/wishlist">Wishlist</a><br><a href="/cart">Cart</a><br><a href="/checkout">Checkout</a></div><div><b>Help</b><br><a href="/about">About Us</a><br><a href="/contact">Contact Us</a><br><a href="/refund-policy">Refund Policy</a><br><a href="/privacy-policy">Privacy Policy</a><br><a href="/terms">Terms of Service</a></div><div><b>Stay updated</b><p>New products and offers by email.</p><form onsubmit="event.preventDefault();showToast(\'Thanks for subscribing\');this.reset()" style="display:flex;gap:6px"><input type="email" required placeholder="Email" style="min-width:0"><button class="btn">Join</button></form><p style="margin-top:12px">Payment: Cash on Delivery</p></div><div style="grid-column:1/-1;border-top:1px solid rgba(255,255,255,.25);padding-top:14px">PakBazaar © 2026. All rights reserved.</div>'}
+ if(!document.querySelector('footer')&&document.querySelector('section')){let f=document.createElement('footer');f.innerHTML='<div class="foot"></div>';document.body.appendChild(f);pbInit36();return}
+ // home category tiles (no repeated product grids)
+ let catsEl=document.getElementById('cats');
+ if(catsEl&&location.pathname=='/'){let cats=[...new Set(P.map(p=>p[1]))];catsEl.innerHTML='<div class="grid" style="padding:0">'+cats.map(c=>{let p=P.find(x=>x[1]==c);return '<a class="card" href="/collection?cat='+encodeURIComponent(c)+'" style="text-decoration:none;color:inherit"><img src="'+p[4]+'" alt="'+c+'"><div class="in"><h3>'+c+'</h3><span>Shop now</span></div></a>'}).join('')+'</div>'}
+ // collection filters + params
+ if(location.pathname.includes('collection')){let q=document.getElementById('q');if(q&&!document.getElementById('catf')){let prm=new URLSearchParams(location.search);if(prm.get('q'))q.value=prm.get('q');
+   let wrap=document.createElement('div');wrap.style.cssText='display:flex;gap:10px;flex-wrap:wrap;margin:10px 0';
+   wrap.innerHTML='<select id="catf" onchange="applyFilter()"><option value="">All Categories</option>'+[...new Set(P.map(p=>p[1]))].map(c=>'<option'+(prm.get('cat')==c?' selected':'')+'>'+c+'</option>').join('')+'</select><select id="pricef" onchange="applyFilter()"><option value="">All Prices</option><option value="1000">Under Rs 1,000</option><option value="2000">Rs 1,000 - 2,000</option><option value="99999">Over Rs 2,000</option></select>';
+   q.after(wrap);
+   window.applyFilter=function(){let qq=q.value.toLowerCase(),v=document.getElementById('sort').value,c=document.getElementById('catf').value,pr=document.getElementById('pricef').value;
+    let l=P.filter(p=>(p[0].toLowerCase().includes(qq)||p[1].toLowerCase().includes(qq))&&(!c||p[1]==c)&&(!pr||(pr=='1000'?p[2]<1000:pr=='2000'?(p[2]>=1000&&p[2]<=2000):p[2]>2000)));
+    if(v=='low')l.sort((a,b)=>a[2]-b[2]);if(v=='high')l.sort((a,b)=>b[2]-a[2]);if(v=='az')l.sort((a,b)=>a[0].localeCompare(b[0]));cards(document.getElementById('g'),l)};
+   applyFilter()}}
+ // product extras
+ if(location.pathname.includes('product')){let i=+new URLSearchParams(location.search).get('i')||0;let prod=document.getElementById('prod');
+  if(prod&&!document.getElementById('pb-extra')){let d1=new Date(Date.now()+2*864e5),d2=new Date(Date.now()+4*864e5),fmt=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+   let x=document.createElement('div');x.id='pb-extra';x.innerHTML='<p><b>SKU:</b> PB-'+(1001+i)+' &nbsp; <b>Stock:</b> In stock &nbsp; <b>Estimated delivery:</b> '+fmt(d1)+' - '+fmt(d2)+' (Cash on Delivery, free shipping)</p><h3 style="margin:26px 0 10px">Reviews</h3><p>No reviews yet for this product. Ordered it? Email us your review at support@pakbazaar.eu.cc.</p>';
+   prod.appendChild(x);prod.innerHTML=prod.innerHTML.replace(/1-3 days/g,'1 working day').replace(/Product ID 1001/g,'SKU PB-'+(1001+i))}}
+ // cart page extras
+ if(location.pathname.includes('cart')){let sec=document.querySelector('section');sec.style.paddingTop='28px';
+  if(sec&&!document.getElementById('couponbox')){let c=document.createElement('div');c.id='couponbox';c.style.margin='18px 0';c.innerHTML='<label>Coupon code</label><div style="display:flex;gap:8px;max-width:420px"><input id="couponin" placeholder="Coupon code" value="'+(localStorage.pb_coupon||'')+'" style="flex:1"><button class="btn" type="button" onclick="pbApplyCoupon()">Apply</button></div><p style="margin-top:14px"><a href="/collection">Continue shopping</a></p>';sec.appendChild(c);pbCartTotalLine()}}
+ // checkout extras
+ if(location.pathname.includes('checkout'))pbCheckout36();
+ pbRenderWish();
+ // account order detail links
+ document.querySelectorAll('section div').forEach(d=>{});
+}
+function pbApplyCoupon(){let v=document.getElementById('couponin').value.trim().toUpperCase();if(v=='WELCOME10'){localStorage.pb_coupon=v;showToast('Coupon applied: 10% off')}else{localStorage.removeItem('pb_coupon');showToast('Invalid coupon code')}renderAllCart();pbCartTotalLine();if(location.pathname.includes('checkout'))pbCheckout36()}
+function pbCartTotalLine(){let t=document.getElementById('total');if(!t)return;let x=pbTotals();t.innerHTML='Subtotal: Rs '+x.sub.toLocaleString()+'<br>Shipping: FREE'+(x.d?'<br>Discount (WELCOME10): -Rs '+x.d.toLocaleString():'')+'<br>Total: Rs '+x.total.toLocaleString()}
+function pbCheckout36(){
+ let form=document.querySelector('form');if(!form)return;
+ let sess=null;try{sess=JSON.parse(localStorage.pb_session||sessionStorage.pb_session||'null')}catch(e){}
+ let prof={};try{prof=JSON.parse(localStorage.pb_profile||'{}')}catch(e){}
+ let email=(sess&&(sess.user&&sess.user.email))||localStorage.sb_email||'';
+ form.querySelectorAll('a[href="/login"]').forEach(a=>{if(email)a.style.display='none'});
+ let inputs=form.querySelectorAll('input');
+ // email, news, first,last,address,city,postal,phone...
+ if(email&&inputs[0]&&!inputs[0].value)inputs[0].value=email;
+ let name=(prof.name||'').split(' ');
+ let vals=[null,null,name[0]||'',name.slice(1).join(' '),prof.address||'',prof.city||'',prof.postal||'',prof.phone||''];
+ vals.forEach((v,k)=>{if(v&&inputs[k]&&!inputs[k].value)inputs[k].value=v});
+ if(!document.getElementById('couponbox')){let c=document.createElement('div');c.id='couponbox';c.innerHTML='<h2 style="margin:26px 0 12px">Coupon</h2><div style="display:flex;gap:8px"><input id="couponin" placeholder="Coupon code" value="'+(localStorage.pb_coupon||'')+'" style="flex:1"><button class="btn" type="button" onclick="pbApplyCoupon()">Apply</button></div>';
+  let sum=document.getElementById('summary');if(sum)sum.before(c)}
+ let x=pbTotals(),n=cartItems().reduce((s,i)=>s+i.q,0);
+ let st=document.getElementById('sumtotal');
+ if(st)st.innerHTML='Subtotal ('+n+' items): Rs '+x.sub.toLocaleString()+'<br>Shipping: FREE'+(x.d?'<br>Discount (WELCOME10): -Rs '+x.d.toLocaleString():'')+'<br><b>Total: Rs '+x.total.toLocaleString()+'</b>';
+ let sec=document.querySelector('section');sec.style.maxWidth='1100px';
+ if(!document.getElementById('sticky-sum')){let s=document.createElement('div');s.id='sticky-sum';s.style.cssText='position:sticky;top:0;background:#f0f6f1;border:1px solid #14532d;padding:12px 16px;margin-bottom:18px;z-index:5';sec.prepend(s)}
+ document.getElementById('sticky-sum').innerHTML='<b>Order Summary</b> - '+n+' item(s) - Total: <b>Rs '+x.total.toLocaleString()+'</b> (Free shipping, Cash on Delivery)';
+}
+if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',pbInit36);else pbInit36();
+const _rac36=renderAllCart;renderAllCart=function(){_rac36();pbCartTotalLine();if(location.pathname.includes('checkout')&&document.getElementById('sumtotal'))pbCheckout36()};
+async function pbPlaceOrder(form){let btn=form.querySelector('button.btn');if(btn&&btn.disabled)return;let inp=form.querySelectorAll('input');let items=cartItems().map(x=>({name:P[x.i][0],category:P[x.i][1],qty:x.q,quantity:x.q,price:P[x.i][2]}));if(!items.length){showToast('Your cart is empty');return}
+ if(btn){btn.disabled=true;btn.innerHTML='<span class="pb-spin"></span>Placing order...'}
+ let x=pbTotals(),order={id:'PB'+Date.now(),status:'received',total:x.total,subtotal:x.sub,discount:x.d,coupon:localStorage.pb_coupon||'',items,date:new Date().toISOString(),customer:{email:inp[0].value,name:(inp[2].value+' '+inp[3].value).trim(),address:inp[4].value,city:inp[5].value,postal:inp[6].value,phone:inp[7].value}};
+ let o=JSON.parse(localStorage.pb_orders||'[]');o.push(order);localStorage.pb_orders=JSON.stringify(o);localStorage.pb_last_order=JSON.stringify(order);
+ try{await fetch(SB_URL+'/functions/v1/order-email',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({to:order.customer.email,customerName:order.customer.name,orderId:order.id,items:items.map(i=>({name:i.name,quantity:i.qty,price:i.price})),total:order.total})})}catch(e){}
+ if(btn)btn.innerHTML='<span class="pb-check">✓</span> Order placed';
+ localStorage.cart='[]';localStorage.removeItem('pb_coupon');setTimeout(()=>location.href='/order-confirmation',700)}
