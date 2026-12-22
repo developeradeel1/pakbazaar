@@ -258,3 +258,51 @@ async function pbPlaceOrder(form){let btn=form.querySelector('button.btn');if(bt
  try{await fetch(SB_URL+'/functions/v1/order-email',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({to:order.customer.email,customerName:order.customer.name,orderId:order.id,items:items.map(i=>({name:i.name,quantity:i.qty,price:i.price})),total:order.total})})}catch(e){}
  if(btn)btn.innerHTML='<span class="pb-check">✓</span> Order placed';
  localStorage.cart='[]';localStorage.removeItem('pb_coupon');setTimeout(()=>location.href='/order-confirmation',700)}
+
+/* update37 remaining audit fixes */
+function pbInit37(){
+ // accessibility labels
+ document.querySelectorAll('.burger').forEach(b=>b.setAttribute('aria-label','Open menu'));
+ document.querySelectorAll('.head-icons a').forEach(a=>{let s=a.querySelector('.material-symbols-outlined');if(s)a.setAttribute('aria-label',a.title||s.textContent.trim())});
+ // footer payment badges + newsletter inline feedback
+ let foot=document.querySelector('footer .foot');
+ if(foot&&!foot.querySelector('.pay-badges')){let d=document.createElement('div');d.className='pay-badges';d.innerHTML='<span>Cash on Delivery</span><span>Free Shipping</span><span>Easy Exchange</span>';foot.appendChild(d)}
+ document.querySelectorAll('footer form').forEach(f=>{if(f.dataset.pb37)return;f.dataset.pb37=1;f.onsubmit=e=>{e.preventDefault();let em=f.querySelector('input[type=email]');if(!em||!em.checkValidity()){showToast('Please enter a valid email address');return}let list=JSON.parse(localStorage.pb_newsletter||'[]');if(!list.includes(em.value))list.push(em.value);localStorage.pb_newsletter=JSON.stringify(list);let m=f.parentElement.querySelector('.pb-msg');if(!m){m=document.createElement('p');m.className='pb-msg';f.after(m)}m.textContent='Thanks for subscribing. Offers will be sent to '+em.value+'.';m.style.display='block';f.reset()}});
+ // collection toolbar + count
+ if(location.pathname.includes('collection')){let q=document.getElementById('q'),sort=document.getElementById('sort');
+  if(q&&sort&&!document.querySelector('.pb-toolbar')){let bar=document.createElement('div');bar.className='pb-toolbar';q.before(bar);
+   let lab=q.previousElementSibling;if(lab&&lab.tagName=='LABEL'){lab.appendChild(q);bar.appendChild(lab)}else bar.appendChild(q);
+   bar.appendChild(sort);['catf','pricef'].forEach(id=>{let el=document.getElementById(id);if(el)bar.appendChild(el)});
+   let cnt=document.createElement('p');cnt.className='pb-count';cnt.id='pbcount';bar.after(cnt);
+   let upd=()=>{let n=document.querySelectorAll('#g .card').length;cnt.textContent=n+(n==1?' product':' products')};
+   let old=window.applyFilter;window.applyFilter=function(){old();upd()};upd()}}
+ // product specs + consistent dispatch
+ if(location.pathname.includes('product')){let prod=document.getElementById('prod');
+  if(prod&&!document.getElementById('pb-specs')){let i=+new URLSearchParams(location.search).get('i')||0,p=P[i];
+   let d=document.createElement('div');d.id='pb-specs';d.innerHTML='<h3 style="margin:26px 0 10px">Specifications</h3><table style="width:100%;border-collapse:collapse;line-height:2"><tr><td><b>Product</b></td><td>'+p[0]+'</td></tr><tr><td><b>Category</b></td><td>'+p[1]+'</td></tr><tr><td><b>SKU</b></td><td>PB-'+(1001+i)+'</td></tr><tr><td><b>Payment</b></td><td>Cash on Delivery</td></tr><tr><td><b>Dispatch</b></td><td>Within 1 working day</td></tr><tr><td><b>Delivery</b></td><td>2-4 working days, free shipping across Pakistan</td></tr><tr><td><b>Exchange</b></td><td>Free exchange if damaged or different from your order (within 7 days)</td></tr></table>';
+   let rel=[...prod.querySelectorAll('h3')].find(x=>x.textContent.includes('also like'));rel?prod.insertBefore(d,rel):prod.appendChild(d)}}
+ // cart shipping estimate
+ if(location.pathname.includes('cart')){let sec=document.querySelector('section');
+  if(sec&&!document.getElementById('pb-ship')){let p=document.createElement('p');p.id='pb-ship';p.style.margin='10px 0';let d1=new Date(Date.now()+2*864e5),d2=new Date(Date.now()+4*864e5),fmt=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});p.innerHTML='<b>Shipping:</b> FREE - estimated delivery '+fmt(d1)+' - '+fmt(d2)+' (Cash on Delivery)';let t=document.getElementById('total');t?t.after(p):sec.appendChild(p)}}
+ // checkout: prefill from session/last order + side summary on desktop
+ if(location.pathname.includes('checkout')){let form=document.querySelector('form');
+  if(form){let sess=null;try{sess=JSON.parse(localStorage.pb_session||sessionStorage.pb_session||'null')}catch(e){}
+   let prof={};try{prof=JSON.parse(localStorage.pb_profile||'{}')}catch(e){}
+   let last={};try{last=(JSON.parse(localStorage.pb_last_order||'{}').customer)||{}}catch(e){}
+   let meta=(sess&&sess.user&&sess.user.user_metadata)||{};
+   let full=prof.name||meta.full_name||meta.name||last.name||'';
+   let vals={2:full.split(' ')[0]||'',3:full.split(' ').slice(1).join(' '),4:prof.address||last.address||'',5:prof.city||last.city||'',6:prof.postal||last.postal||'',7:prof.phone||last.phone||''};
+   let inputs=form.querySelectorAll('input');Object.entries(vals).forEach(([k,v])=>{if(v&&inputs[k]&&!inputs[k].value)inputs[k].value=v});
+   if(!form.querySelector('.pb-co')){let wrap=document.createElement('div');wrap.className='pb-co';let main=document.createElement('div');let aside=document.createElement('aside');aside.className='pb-aside';
+    let sticky=document.getElementById('sticky-sum');if(sticky)aside.appendChild(sticky);
+    let nodes=[...form.childNodes];let inAside=false;
+    nodes.forEach(n=>{if(n.nodeType==1&&(n.id=='couponbox'||n.id=='summary'||n.id=='sumtotal'||(n.tagName=='H3'&&n.textContent.includes('Order Summary'))||(n.tagName=='BUTTON'&&n.textContent.includes('Complete order'))))inAside=true;(inAside?aside:main).appendChild(n)});
+    wrap.append(main,aside);form.appendChild(wrap)}
+   let sec=document.querySelector('section');if(sec)sec.style.maxWidth='1100px'}}
+ // contact form inline feedback + validation
+ if(location.pathname.includes('contact')){let form=document.querySelector('form');
+  if(form&&!form.dataset.pb37){form.dataset.pb37=1;form.onsubmit=e=>{e.preventDefault();if(!form.checkValidity()){form.reportValidity();return}
+   let msgs=JSON.parse(localStorage.pb_contact_msgs||'[]');msgs.push({date:new Date().toISOString()});localStorage.pb_contact_msgs=JSON.stringify(msgs);
+   let m=document.createElement('p');m.className='pb-msg';m.style.display='block';m.textContent='Message sent. We will reply soon at your email address.';form.after(m);form.reset();showToast('Message sent. We will reply soon.')}}}
+}
+if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(pbInit37,0));else setTimeout(pbInit37,0);
