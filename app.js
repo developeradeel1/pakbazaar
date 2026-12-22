@@ -430,6 +430,8 @@ function pbInit52(){
   dr.dataset.pb52=1;
   var cats=['Gadgets','Kitchen','Beauty','Home','Fashion','Electronics','Health','Toys'];
   dr.innerHTML='<button class="close" onclick="document.getElementById(\'drawer\').classList.remove(\'open\')">✕</button>'
+   +'<h3 class="pb-menu-title">Menu</h3>'
+   +'<a href="/">Home</a>'
    +'<h4>Categories</h4>'
    +cats.map(function(c){return '<a href="/collection?cat='+encodeURIComponent(c)+'">'+c+'</a>'}).join('')
    +'<button type="button" class="pb-pages-btn" id="pbPagesBtn" aria-expanded="false"><span>Pages</span><span class="pb-plus">+</span></button>'
