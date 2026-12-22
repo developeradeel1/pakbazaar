@@ -199,3 +199,16 @@ input.field-invalid,textarea.field-invalid,select.field-invalid{border-color:#b9
 .pb-em-ghost{width:100%;margin-top:10px;background:#fff!important;color:#14532d!important;border:1px solid #14532d!important}
 .pb-email-modal input{display:block;width:100%;padding:12px;margin:6px 0 14px;box-sizing:border-box;border:1px solid #ccc;border-radius:6px;font:inherit}
 .pb-email-modal label{display:block;font-weight:600}
+
+/* update55 profile */
+.pb-prof{max-width:720px}
+.pb-prof-row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 0;border-bottom:1px solid #e5e7eb;flex-wrap:wrap}
+.pb-prof-row h3{margin:0 0 6px}.pb-prof-row p{margin:0;color:#374151;word-break:break-all}
+.pb-prof-row .btn{margin-top:0}
+.pb-add-address{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100%;max-width:520px;min-height:130px;background:#fff;border:2px dashed #9ca3af;border-radius:8px;cursor:pointer;font:inherit;font-size:17px;font-weight:600;color:#111}
+.pb-add-address:hover{border-color:#16a34a;color:#15803d}
+.pb-add-plus{font-size:42px;line-height:1;font-weight:400;color:#6b7280}
+.pb-saved-address{max-width:520px;border:1px solid #e5e7eb;border-radius:8px;padding:16px;box-sizing:border-box}
+.pb-saved-address p{margin:0 0 12px;line-height:1.6;white-space:pre-line}
+.pb-delete-address{background:#fff;color:#b91c1c;border:1px solid #b91c1c;padding:10px 16px;border-radius:6px;cursor:pointer;font:inherit;font-weight:600}
+.pb-btn-ghost{background:#fff!important;color:#111!important;border:1px solid #d1d5db!important;margin-left:8px}

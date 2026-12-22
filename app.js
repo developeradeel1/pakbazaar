@@ -516,3 +516,60 @@ function pbOpenEmailModal(){
  bd.querySelector('#pbResendNew').onclick=async e=>{var b=e.currentTarget;if(await sendNew(null))cooldown(b)};
  bd.querySelector('#pbVerifyNew').onclick=async e=>{var b=e.currentTarget,inp=bd.querySelector('#pbNewCode'),c=inp.value.trim();pbEmailModalErr(inp,'');if(!/^\d{6}$/.test(c)){pbEmailModalErr(inp,'Please enter the 6-digit code.');inp.focus();return}if(!newEmail){step(3);return}if(!pbBusy(b,true))return;try{var d=await sbOtp(newEmail,c,'email_change');if(d.access_token)pbSaveSession(d,true);var s=pbSession();if(s.user){s.user.email=newEmail;try{localStorage.pb_session=JSON.stringify(s)}catch(e2){}}localStorage.sb_email=newEmail;localStorage.removeItem('pb_new_email');var ce=document.getElementById('currentEmail');if(ce)ce.textContent=newEmail;pbTick(b);showToast('Email changed successfully');setTimeout(close,900)}catch(x){pbBusy(b,false);pbEmailModalErr(inp,/expired|invalid/i.test(x.message)?'This code is invalid or has expired. Please try again or resend a new code.':x.message);inp.focus()}};
 }
+
+/* update55: profile - name/email/password buttons, single address box */
+function pbProf(){try{return JSON.parse(localStorage.pb_profile||'{}')}catch(e){return{}}}
+function pbSaveProf(p){localStorage.pb_profile=JSON.stringify(p)}
+function pbRenderProfile(){
+ if(!location.pathname.includes('/account/profile'))return;
+ var p=pbProf(),sess=pbSession(),meta=(sess.user||{}).user_metadata||{};
+ var name=p.name||meta.full_name||'';
+ var pn=document.getElementById('profName');if(pn)pn.textContent=name||'Not added';
+ var box=document.getElementById('addAddressBox'),saved=document.getElementById('savedAddress'),form=document.getElementById('addressForm');
+ var has=!!(p.address&&p.address.trim());
+ if(box)box.style.display=has?'none':'flex';
+ if(saved)saved.style.display=has?'block':'none';
+ if(has&&form)form.style.display='none';
+ var txt=document.getElementById('savedAddressText');
+ if(txt&&has)txt.textContent=[name,p.phone,p.address,p.city,p.postal,'Pakistan'].filter(Boolean).join('\n');
+}
+function pbModal(title,inner){
+ var bd=document.createElement('div');bd.className='pb-email-backdrop';
+ bd.innerHTML='<div class="pb-email-modal" role="dialog" aria-modal="true"><button type="button" class="pb-email-close" aria-label="Close">×</button><h3>'+title+'</h3>'+inner+'</div>';
+ document.body.appendChild(bd);
+ function close(){bd.remove();document.removeEventListener('keydown',esc)}
+ function esc(e){if(e.key=='Escape')close()}
+ document.addEventListener('keydown',esc);
+ bd.addEventListener('click',e=>{if(e.target===bd)close()});
+ bd.querySelector('.pb-email-close').onclick=close;
+ var inp=bd.querySelector('input');if(inp)setTimeout(()=>inp.focus(),50);
+ return {bd:bd,close:close};
+}
+function pbPwField(id,label,ph){return '<label for="'+id+'">'+label+'<span class="req-star">*</span></label><div style="position:relative"><input type="password" id="'+id+'" placeholder="'+ph+'" autocomplete="new-password" required style="padding-right:44px"><button type="button" aria-label="Show password" onclick="let p=document.getElementById(\''+id+'\');let s=p.type==\'password\';p.type=s?\'text\':\'password\';this.querySelector(\'span\').textContent=s?\'visibility_off\':\'visibility\'" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;cursor:pointer"><span class="material-symbols-outlined">visibility</span></button></div>'}
+function pbInit55(){
+ if(!location.pathname.includes('/account/profile'))return;
+ pbRenderProfile();
+ var box=document.getElementById('addAddressBox'),form=document.getElementById('addressForm');
+ if(box)box.onclick=()=>{box.style.display='none';form.style.display='block';var p=pbProf();['pPhone','pAddress','pCity','pPostal'].forEach(id=>{var el=document.getElementById(id);if(el)el.value=p[{pPhone:'phone',pAddress:'address',pCity:'city',pPostal:'postal'}[id]]||''});document.getElementById('pPhone').focus()};
+ var cancel=document.getElementById('cancelAddress');if(cancel)cancel.onclick=()=>{form.style.display='none';pbRenderProfile()};
+ var del=document.getElementById('deleteAddress');if(del)del.onclick=()=>{if(!confirm('Delete this address?'))return;var p=pbProf();delete p.phone;delete p.address;delete p.city;delete p.postal;pbSaveProf(p);pbRenderProfile();showToast('Address deleted')};
+ if(form)form.onsubmit=e=>{e.preventDefault();var ok=true;['pPhone','pAddress','pCity'].forEach(id=>{var el=document.getElementById(id);if(!el.value.trim()){pbFieldError(el,el.previousElementSibling?el.previousElementSibling.textContent.replace('*','').trim()+' is required.':'This field is required.');ok=false}});if(!ok)return;var p=pbProf();p.phone=document.getElementById('pPhone').value.trim();p.address=document.getElementById('pAddress').value.trim();p.city=document.getElementById('pCity').value.trim();p.postal=document.getElementById('pPostal').value.trim();pbSaveProf(p);form.style.display='none';pbRenderProfile();showToast('Address saved')};
+ var cn=document.getElementById('changeName');
+ if(cn)cn.onclick=()=>{var p=pbProf(),cur=p.name||((pbSession().user||{}).user_metadata||{}).full_name||'';
+  var m=pbModal('Change Full Name','<label for="pbNewName">Full name<span class="req-star">*</span></label><input id="pbNewName" autocomplete="name" required><button type="button" class="btn pb-em-full" id="pbSaveName">Save Name</button>');
+  var inp=m.bd.querySelector('#pbNewName');inp.value=cur;
+  m.bd.querySelector('#pbSaveName').onclick=async e=>{var b=e.currentTarget,v=inp.value.trim();pbEmailModalErr(inp,'');if(!v){pbEmailModalErr(inp,'Full name is required.');inp.focus();return}if(!pbBusy(b,true))return;try{await sbUser({data:{full_name:v}});var pp=pbProf();pp.name=v;pbSaveProf(pp);var s=pbSession();if(s.user){s.user.user_metadata=Object.assign({},s.user.user_metadata,{full_name:v});try{localStorage.pb_session=JSON.stringify(s)}catch(e2){}}pbTick(b);showToast('Name updated');pbRenderProfile();setTimeout(m.close,700)}catch(x){pbBusy(b,false);pbEmailModalErr(inp,x.message)}}};
+ var cp=document.getElementById('changePassword');
+ if(cp)cp.onclick=()=>{
+  var m=pbModal('Change Password',pbPwField('pbCurPw','Current password','Enter current password')+pbPwField('pbNewPw','New password','Enter new password')+pbPwField('pbConfPw','Confirm password','Enter confirm password')+'<button type="button" class="btn pb-em-full" id="pbSavePw">Change Password</button>');
+  m.bd.querySelector('#pbSavePw').onclick=async e=>{var b=e.currentTarget,cur=m.bd.querySelector('#pbCurPw'),nw=m.bd.querySelector('#pbNewPw'),cf=m.bd.querySelector('#pbConfPw');
+   [cur,nw,cf].forEach(i=>pbEmailModalErr(i,''));
+   if(!cur.value){pbEmailModalErr(cur,'Current password is required.');cur.focus();return}
+   if(nw.value.length<6){pbEmailModalErr(nw,'Password must be at least 6 characters.');nw.focus();return}
+   if(cf.value!==nw.value){pbEmailModalErr(cf,'Passwords do not match. Please enter the same password in both fields.');cf.focus();return}
+   if(nw.value===cur.value){pbEmailModalErr(nw,'New password must be different from current password.');nw.focus();return}
+   if(!pbBusy(b,true))return;
+   try{var email=(pbSession().user||{}).email||localStorage.sb_email;await sbAuth('token?grant_type=password',{email:email,password:cur.value});await sbUser({password:nw.value});pbTick(b);showToast('Password changed successfully');setTimeout(m.close,800)}
+   catch(x){pbBusy(b,false);pbEmailModalErr(/invalid/i.test(x.message)?cur:nw,/invalid/i.test(x.message)?'Current password is incorrect.':x.message)}}};
+}
+if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',pbInit55);else pbInit55();
