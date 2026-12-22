@@ -329,7 +329,7 @@ document.addEventListener('submit',async e=>{
    if(pw.value.length<6){pbErr('Password must be at least 6 characters.');return}
    if(!pbBusy(b,true))return;
    let d=await sbAuth('signup',{email:em.value.trim().toLowerCase(),password:pw.value,data:{full_name:nm.value.trim()}});
-   if(d.user&&Array.isArray(d.user.identities)&&d.user.identities.length===0){pbBusy(b,false);pbExistingEmail(em.value.trim().toLowerCase());return}
+   let su=d.user||d;if(su&&Array.isArray(su.identities)&&su.identities.length===0){pbBusy(b,false);pbExistingEmail(em.value.trim().toLowerCase());return}
    pbTick(b);
    if(d.access_token){pbSaveSession(d,true);showToast('Account created successfully');setTimeout(()=>location.href='/account',800)}
    else{pbSetOtp(em.value.trim().toLowerCase(),'signup');showToast('Verification code sent to your email');setTimeout(()=>location.href='/otp',800)}
