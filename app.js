@@ -187,7 +187,7 @@ cards=function(el,list){if(!el)return;if(!list.length){el.innerHTML='<p style="g
 const _tw=toggleWish;toggleWish=function(i){_tw(i);document.querySelectorAll('.grid').forEach(g=>{});if(location.pathname.includes('wishlist'))pbRenderWish();else if(document.getElementById('g')&&location.pathname.includes('collection'))applyFilter();else if(document.getElementById('g'))cards(document.getElementById('g'),P.slice(0,4))};
 function pbRenderWish(){let g=document.getElementById('wishgrid');if(!g)return;let w=pbWish();document.getElementById('wishempty').style.display=w.length?'none':'block';cards(g,w.map(i=>P[i]).filter(Boolean))}
 cartRow=function(x){let p=P[x.i];return '<div class="cart-row"><img src="'+p[4]+'" alt="'+p[0]+'"><div class="cart-info"><b>'+p[0]+'</b><span>Rs '+p[2].toLocaleString()+'</span><div class="qty"><button aria-label="Decrease" onclick="setQty('+x.i+','+(x.q-1)+')">−</button><span>'+x.q+'</span><button aria-label="Increase" onclick="setQty('+x.i+','+(x.q+1)+')">+</button></div></div><div class="cart-side"><button aria-label="Remove item" title="Remove" onclick="removeItem('+x.i+')" style="background:none;border:0;font-size:20px;cursor:pointer">×</button><b>Rs '+(p[2]*x.q).toLocaleString()+'</b></div></div>'};
-function pbCoupon(){return localStorage.pb_coupon=='WELCOME10'?0.10:0}
+function pbCoupon(){localStorage.removeItem('pb_coupon');return 0}
 function pbTotals(){let sub=cartTotal(),d=Math.round(sub*pbCoupon());return{sub,d,total:sub-d}}
 function pbInit36(){
  let hi=document.querySelector('.head-icons');
@@ -226,8 +226,8 @@ function pbInit36(){
  // account order detail links
  document.querySelectorAll('section div').forEach(d=>{});
 }
-function pbApplyCoupon(){let v=document.getElementById('couponin').value.trim().toUpperCase();if(v=='WELCOME10'){localStorage.pb_coupon=v;showToast('Coupon applied: 10% off')}else{localStorage.removeItem('pb_coupon');showToast('Invalid coupon code')}renderAllCart();pbCartTotalLine();if(location.pathname.includes('checkout'))pbCheckout36()}
-function pbCartTotalLine(){let t=document.getElementById('total');if(!t)return;let x=pbTotals();t.innerHTML='Subtotal: Rs '+x.sub.toLocaleString()+'<br>Shipping: FREE'+(x.d?'<br>Discount (WELCOME10): -Rs '+x.d.toLocaleString():'')+'<br>Total: Rs '+x.total.toLocaleString()}
+function pbApplyCoupon(){localStorage.removeItem('pb_coupon');showToast('Invalid coupon code');renderAllCart();pbCartTotalLine();if(location.pathname.includes('checkout'))pbCheckout36()}
+function pbCartTotalLine(){let t=document.getElementById('total');if(!t)return;let x=pbTotals();t.innerHTML='Subtotal: Rs '+x.sub.toLocaleString()+'<br>Shipping: FREE'+(x.d?'<br>Discount: -Rs '+x.d.toLocaleString():'')+'<br>Total: Rs '+x.total.toLocaleString()}
 function pbCheckout36(){
  let form=document.querySelector('form');if(!form)return;
  let sess=null;try{sess=JSON.parse(localStorage.pb_session||sessionStorage.pb_session||'null')}catch(e){}
@@ -244,7 +244,7 @@ function pbCheckout36(){
   let sum=document.getElementById('summary');if(sum)sum.before(c)}
  let x=pbTotals(),n=cartItems().reduce((s,i)=>s+i.q,0);
  let st=document.getElementById('sumtotal');
- if(st)st.innerHTML='Subtotal ('+n+' items): Rs '+x.sub.toLocaleString()+'<br>Shipping: FREE'+(x.d?'<br>Discount (WELCOME10): -Rs '+x.d.toLocaleString():'')+'<br><b>Total: Rs '+x.total.toLocaleString()+'</b>';
+ if(st)st.innerHTML='Subtotal ('+n+' items): Rs '+x.sub.toLocaleString()+'<br>Shipping: FREE'+(x.d?'<br>Discount: -Rs '+x.d.toLocaleString():'')+'<br><b>Total: Rs '+x.total.toLocaleString()+'</b>';
  let sec=document.querySelector('section');sec.style.maxWidth='1100px';
  if(!document.getElementById('sticky-sum')){let s=document.createElement('div');s.id='sticky-sum';s.style.cssText='position:sticky;top:0;background:#f0f6f1;border:1px solid #14532d;padding:12px 16px;margin-bottom:18px;z-index:5';sec.prepend(s)}
  document.getElementById('sticky-sum').innerHTML='<b>Order Summary</b> - '+n+' item(s) - Total: <b>Rs '+x.total.toLocaleString()+'</b> (Free shipping, Cash on Delivery)';
@@ -253,7 +253,7 @@ if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',p
 const _rac36=renderAllCart;renderAllCart=function(){_rac36();pbCartTotalLine();if(location.pathname.includes('checkout')&&document.getElementById('sumtotal'))pbCheckout36()};
 async function pbPlaceOrder(form){let btn=form.querySelector('button.btn');if(btn&&btn.disabled)return;let inp=form.querySelectorAll('input');let items=cartItems().map(x=>({name:P[x.i][0],category:P[x.i][1],qty:x.q,quantity:x.q,price:P[x.i][2]}));if(!items.length){showToast('Your cart is empty');return}
  if(btn){btn.disabled=true;btn.innerHTML='<span class="pb-spin"></span>Placing order...'}
- let x=pbTotals(),order={id:'PB'+Date.now(),status:'received',total:x.total,subtotal:x.sub,discount:x.d,coupon:localStorage.pb_coupon||'',items,date:new Date().toISOString(),customer:{email:inp[0].value,name:(inp[2].value+' '+inp[3].value).trim(),address:inp[4].value,city:inp[5].value,postal:inp[6].value,phone:inp[7].value}};
+ let x=pbTotals(),order={id:'PB'+Date.now(),status:'received',total:x.total,subtotal:x.sub,discount:x.d,coupon:'',items,date:new Date().toISOString(),customer:{email:inp[0].value,name:(inp[2].value+' '+inp[3].value).trim(),address:inp[4].value,city:inp[5].value,postal:inp[6].value,phone:inp[7].value}};
  let o=JSON.parse(localStorage.pb_orders||'[]');o.push(order);localStorage.pb_orders=JSON.stringify(o);localStorage.pb_last_order=JSON.stringify(order);
  try{await fetch(SB_URL+'/functions/v1/order-email',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({to:order.customer.email,customerName:order.customer.name,orderId:order.id,items:items.map(i=>({name:i.name,quantity:i.qty,price:i.price})),total:order.total})})}catch(e){}
  if(btn)btn.innerHTML='<span class="pb-check">✓</span> Order placed';
