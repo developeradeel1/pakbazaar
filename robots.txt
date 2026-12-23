@@ -1,3 +1,13 @@
 User-agent: *
 Allow: /
+Disallow: /cart
+Disallow: /checkout
+Disallow: /login
+Disallow: /signup
+Disallow: /account
+Disallow: /wishlist
+Disallow: /order-confirmation
+Disallow: /otp
+Disallow: /forgot
+
 Sitemap: https://pakbazaarstore.com/sitemap.xml
