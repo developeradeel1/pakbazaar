@@ -35,6 +35,8 @@ function cartRow(x){let p=P[x.i];return '<div class="cart-row"><img src="'+p[4]+
 function cartHTML(){let it=cartItems();return it.length?it.map(cartRow).join(''):'<p>Your cart is empty</p>'}
 function cartTotal(){return cartItems().reduce((s,x)=>s+P[x.i][2]*x.q,0)}
 
+/* update75: no header search - search only on collection page */(function(){function rm(){document.querySelectorAll('.head-icons a[aria-label="Search products"],.head-icons a[title="Search products"]').forEach(function(a){a.remove()})}var s=document.createElement('style');s.textContent='.head-icons a[aria-label="Search products"],.head-icons a[title="Search products"]{display:none!important}';document.head.appendChild(s);if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',rm);else rm();setTimeout(rm,300);setTimeout(rm,1000)})();
+
 /* update70 mobile header */(function(){var s=document.createElement('style');s.textContent='@media(max-width:700px){.head-icons a[aria-label="Search products"]{display:none!important}header{padding-left:12px!important;padding-right:12px!important}}';document.head.appendChild(s)})();
 
 /* update69: header spacing, collection heading/count, wishlist remove retry, checkout labels */
