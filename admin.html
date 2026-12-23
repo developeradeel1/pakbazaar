@@ -8,7 +8,7 @@
 <main class="main"><div class="top"><div><button class="btn ghost small menuBtn" onclick="document.getElementById('side').classList.toggle('on')">☰ Menu</button><h1 id="title">Dashboard</h1><p id="subtitle">Manage your PakBazaar store</p></div><button class="btn" onclick="loadAll(true)">↻ Refresh data</button></div><div id="content"></div></main></div>
 <div class="modal" id="modal"><div class="box"><div id="modalBody"></div></div></div><div id="toast"></div>
 <script>
-const SB='https://xvqayfgapssudpihytrq.supabase.co',KEY='sb_publishable_7tY9wZkLMSFzJ7J9hT6xYw_Ny9Z8X5v';
+const SB='https://xvqayfgapssudpihytrq.supabase.co',KEY='sb_publishable_ltCQR2Dox4IVBdBlYTI-ew_wIs9iPLt';
 let S=JSON.parse(localStorage.pb_admin_session||'null'),D={products:[],categories:[],orders:[],customers:[],coupons:[],messages:[],newsletter:[],admins:[],settings:{}},SEC='dashboard';
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),money=n=>'Rs '+Number(n||0).toLocaleString(),dt=s=>s?new Date(s).toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'-',catName=id=>(D.categories.find(c=>c.id===id)||{}).name||'—';
 function toast(m){$('toast').textContent=m;$('toast').classList.add('on');setTimeout(()=>$('toast').classList.remove('on'),2600)}
