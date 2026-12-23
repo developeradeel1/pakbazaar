@@ -1,0 +1,22 @@
+name: Bump app version
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bump app.js version and remove top coupon
+        run: |
+          set -e
+          grep -rl 'app.js?v=' --include='*.html' . | xargs sed -i -E 's#app\.js\?v=[^"'"'"' ]*#app.js?v=202612231015#g'
+          cat >> app.js <<'JS'
+          /*remove top coupon keep have a coupon below*/(function(){function r(){if(location.pathname.indexOf('/checkout')!==0)return;var cp=document.getElementById('pbCoupon');if(cp){var box=cp.closest('div');if(box&&box.parentElement)box.parentElement.remove();else cp.remove()}var form=document.querySelector('form');if(form&&!form.dataset.pbCouponBelow){form.dataset.pbCouponBelow=1;form.addEventListener('submit',function(e){var inp=document.getElementById('couponcode');if(inp&&inp.value.trim()){e.preventDefault();e.stopPropagation();var msg=document.querySelector('.coupon-msg');if(msg){msg.style.display='block';msg.textContent='Invalid coupon code. Please clear the coupon field to continue.'}inp.focus()}},true)}}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){r();setTimeout(r,800)});else{r();setTimeout(r,800)}})();
+          JS
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add -A
+          git commit -m 'Bump app version remove top coupon keep have a coupon below' || echo 'no changes'
+          git push
