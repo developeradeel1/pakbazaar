@@ -1,5 +1,5 @@
 {
-  "headers": [
+  "cleanUrls": true,  "headers": [
     {
       "source": "/(.*)",
       "headers": [
@@ -17,7 +17,7 @@
       "headers": [{"key": "Cache-Control", "value": "public, max-age=0, must-revalidate"}]
     },
     {
-      "source": "/(cart|checkout|login|signup|account|wishlist|order-confirmation|otp|forgot)(.*)",
+      "source": "/(admin|cart|checkout|login|signup|account|wishlist|order-confirmation|otp|forgot)(.*)",
       "headers": [{"key": "X-Robots-Tag", "value": "noindex, nofollow"}, {"key": "Cache-Control", "value": "no-store"}]
     }
   ]
