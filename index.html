@@ -22,3 +22,4 @@ cards(document.getElementById('feat'),P.slice(0,2));
 <script>updateCount()</script><script>function fillHome(){try{cards(document.getElementById("feat"),P.slice(12,20))}catch(e){}try{let cats=[...new Set(P.map(p=>p[1]))];document.getElementById("cats").innerHTML=cats.map(c=>"<h3 style=\"margin:22px 0 10px\">"+c+"</h3><div class=\"grid\" style=\"padding:0\"></div>").join("");document.querySelectorAll("#cats .grid").forEach((el,k)=>cards(el,P.filter(p=>p[1]==cats[k]).slice(0,2)))}catch(e){}}fillHome()</script></body></html>
 <!--deploy 20261223 menu wishlist coupon order email-->
 <!--deploy 20261223 account drawer track error-->
+<!--deploy 20261223 person icon footer links-->
