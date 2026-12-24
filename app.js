@@ -883,7 +883,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
         if(id && seenOrders.indexOf(id) === -1){
           seenOrders.push(id);
           var cust = o.customer || {};
-          notify('order', {order_number:id, customer_name:cust.name||o.customer_name||'', phone:cust.phone||o.phone||'', email:cust.email||o.email||'', address:cust.address||o.address||'', city:cust.city||o.city||'', payment_method:o.payment||o.payment_method||'cod', total:o.total, items:o.items, coupon_code:o.coupon||o.coupon_code||''});
+          notify('order', {order_number:id, customer_name:cust.name||o.customer_name||'', phone:cust.phone||o.phone||'', email:cust.email||o.email||'', address:cust.address||o.address||'', city:cust.city||o.city||'', payment_method:o.payment||o.payment_method||'cod', status:o.status||'Pending', subtotal:o.subtotal, shipping:o.shipping, discount:o.discount, postal:cust.postal||o.postal||'', total:o.total, items:o.items, coupon_code:o.coupon||o.coupon_code||''});
         }
       });
     }catch(e){}
