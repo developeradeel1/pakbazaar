@@ -2,6 +2,25 @@
 // Same WhatsApp agent API as the portfolio (sbp-network), env only.
 function clean(v, max) { return String(v == null ? '' : v).trim().slice(0, max || 300); }
 function money(v) { var n = Number(v); return isFinite(n) ? 'Rs ' + n.toLocaleString('en-PK') : clean(v, 40); }
+function imgUrl(v) {
+  var s = clean(v, 500);
+  if (!s) return '';
+  if (/^https?:\/\//i.test(s)) return s;
+  return 'https://pakbazaarstore.com/' + s.replace(/^\/+/, '');
+}
+function orderItems(d) {
+  var items = d.items;
+  if (typeof items === 'string') { try { items = JSON.parse(items); } catch (e) { return []; } }
+  return Array.isArray(items) ? items : [];
+}
+function firstImage(d) {
+  var items = orderItems(d);
+  for (var i = 0; i < items.length; i++) {
+    var img = imgUrl(items[i] && (items[i].image || items[i].image_url || items[i].img));
+    if (img) return img;
+  }
+  return imgUrl(d.image || d.image_url);
+}
 function buildText(type, d) {
   if (type === 'order') {
     var cust = d.customer && typeof d.customer === 'object' ? d.customer : {};
@@ -14,12 +33,32 @@ function buildText(type, d) {
     if (phone) lines.push('*Phone:* ' + clean(phone, 40));
     var email = d.email || cust.email;
     if (email) lines.push('*Email:* ' + clean(email, 120));
-    var addr = [clean(d.address || cust.address, 200), clean(d.city || cust.city, 80)].filter(Boolean).join(', ');
+    var addr = [clean(d.address || cust.address, 200), clean(d.city || cust.city, 80), clean(d.postal || d.postal_code || cust.postal, 20)].filter(Boolean).join(', ');
     if (addr) lines.push('*Address:* ' + addr);
-    if (d.payment_method || d.payment) lines.push('*Payment:* ' + clean(d.payment_method || d.payment, 60));
+    var pay = clean(d.payment_method || d.payment, 60);
+    if (pay) lines.push('*Payment:* ' + (/cod/i.test(pay) ? 'Cash on Delivery' : pay));
+    if (d.status) lines.push('*Status:* ' + clean(d.status, 40));
+    var items = orderItems(d);
+    if (items.length) {
+      lines.push('', '*Items:*');
+      items.forEach(function (it, i) {
+        var qty = Number(it.qty || it.quantity || 1) || 1;
+        var price = Number(it.price || it.unit_price || 0) || 0;
+        lines.push((i + 1) + '. ' + clean(it.name || it.product_name || 'Product', 140) + ' x ' + qty + (price ? ' - ' + money(price * qty) : ''));
+        var img = imgUrl(it.image || it.image_url || it.img);
+        if (img) lines.push('   Image: ' + img);
+      });
+    } else if (d.items) {
+      lines.push('', '*Items:* ' + clean(d.items, 500));
+    }
+    lines.push('');
+    if (d.subtotal != null && d.subtotal !== '') lines.push('*Subtotal:* ' + money(d.subtotal));
+    var discount = d.discount != null ? d.discount : d.coupon_discount;
+    if (discount) lines.push('*Discount:* -' + money(discount));
+    var shipping = d.shipping != null ? d.shipping : d.shipping_fee;
+    if (shipping != null && shipping !== '') lines.push('*Shipping:* ' + money(shipping));
     var total = d.total != null ? d.total : (d.grand_total != null ? d.grand_total : d.amount);
     if (total != null && total !== '') lines.push('*Total:* ' + money(total));
-    if (d.items) lines.push('*Items:* ' + clean(typeof d.items === 'string' ? d.items : JSON.stringify(d.items), 500));
     if (d.coupon_code || d.coupon) lines.push('*Coupon:* ' + clean(d.coupon_code || d.coupon, 60));
     lines.push('', 'Admin: https://pakbazaar-admin.vercel.app/');
     return lines.join('\n');
@@ -43,14 +82,34 @@ module.exports = async function handler(req, res) {
   if (!apiKey) return res.status(503).json({ ok: false, configured: false, error: 'WHATSAPP_API_KEY is not configured yet.' });
   var body = req.body || {};
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }
-  var text = buildText(clean(body.type, 20), body.data && typeof body.data === 'object' ? body.data : {});
-  if (!text) return res.status(400).json({ ok: false, error: 'Unknown notification type.' });   var dedupeKey = clean(body.type, 20) + '|' + text;   global.__pbWaSeen = global.__pbWaSeen || {};   var now = Date.now();   if (global.__pbWaSeen[dedupeKey] && now - global.__pbWaSeen[dedupeKey] < 300000) return res.status(200).json({ ok: true, duplicate: true });   global.__pbWaSeen[dedupeKey] = now;
+  var type = clean(body.type, 20);
+  var data = body.data && typeof body.data === 'object' ? body.data : {};
+  var text = buildText(type, data);
+  if (!text) return res.status(400).json({ ok: false, error: 'Unknown notification type.' });
+  var dedupeKey = type + '|' + text;
+  global.__pbWaSeen = global.__pbWaSeen || {};
+  var now = Date.now();
+  if (global.__pbWaSeen[dedupeKey] && now - global.__pbWaSeen[dedupeKey] < 300000) return res.status(200).json({ ok: true, duplicate: true });
+  global.__pbWaSeen[dedupeKey] = now;
   var apiUrl = process.env.WHATSAPP_API_URL || 'https://api.whatsapp.com/agent/v1/messages';
   var userId = process.env.WHATSAPP_USER_ID || 'user:189649196679260';
-  try {
-    var r = await fetch(apiUrl, { method: 'POST', headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json' }, body: JSON.stringify({ messaging_product: 'whatsapp', to: userId, type: 'text', text: { body: text } }) });
+  async function send(payload) {
+    var r = await fetch(apiUrl, { method: 'POST', headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
     var out = await r.json().catch(function () { return {}; });
-    if (r.status === 200 && out && out.messages) return res.status(200).json({ ok: true });
-    return res.status(502).json({ ok: false, error: 'WhatsApp API rejected the message.', status: r.status });
-  } catch (e) { return res.status(502).json({ ok: false, error: 'WhatsApp API request failed.' }); }
+    return { status: r.status, ok: r.status === 200 && !!(out && out.messages) };
+  }
+  try {
+    var image = type === 'order' ? firstImage(data) : '';
+    if (image) {
+      var imgRes = await send({ messaging_product: 'whatsapp', to: userId, type: 'image', image: { link: image, caption: text.slice(0, 1024) } });
+      if (imgRes.ok) return res.status(200).json({ ok: true, image: true });
+    }
+    var result = await send({ messaging_product: 'whatsapp', to: userId, type: 'text', text: { body: text } });
+    if (result.ok) return res.status(200).json({ ok: true });
+    delete global.__pbWaSeen[dedupeKey];
+    return res.status(502).json({ ok: false, error: 'WhatsApp API rejected the message.', status: result.status });
+  } catch (e) {
+    delete global.__pbWaSeen[dedupeKey];
+    return res.status(502).json({ ok: false, error: 'WhatsApp API request failed.' });
+  }
 };
