@@ -911,3 +911,35 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     }catch(err){}
   }, true);
 })();
+
+/* Track updates timeline (store design) */
+(function(){
+  if(window.__pbStoreTrack || !/track-order/i.test(location.pathname)) return; window.__pbStoreTrack = true;
+  var st = document.createElement('style');
+  st.textContent = '.pb-track-card{margin-top:18px;background:#fff;border:1px solid #e3eee6;border-radius:18px;padding:22px;box-shadow:0 10px 30px rgba(15,61,34,.08);text-align:left}.pb-track-card h3{margin:0 0 16px;color:#14532d}.pb-timeline{position:relative;margin-left:8px;padding-left:28px}.pb-timeline:before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:#cfe8d7;border-radius:2px}.pb-tl-item{position:relative;padding:0 0 18px}.pb-tl-item:last-child{padding-bottom:2px}.pb-tl-dot{position:absolute;left:-28px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #b9dcc4;box-sizing:border-box}.pb-tl-item.latest .pb-tl-dot{background:#15803d;border-color:#15803d;box-shadow:0 0 0 4px rgba(21,128,61,.16)}.pb-tl-status{font-weight:800;color:#14532d}.pb-tl-meta{color:#6b7a6e;font-size:13px;margin-top:2px}.pb-tl-note{margin-top:3px;color:#243128}';
+  document.head.appendChild(st);
+  function escHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function fmtDate(v){ var d=new Date(v); return isNaN(d)?escHtml(v||''):d.toLocaleString('en-PK',{dateStyle:'medium',timeStyle:'short'}); }
+  document.addEventListener('submit', function(e){
+    try{
+      var f=e.target; if(!f||!f.querySelector) return;
+      var inputs=f.querySelectorAll('input'); if(inputs.length<2) return;
+      var number=inputs[0].value.trim(), phone=inputs[1].value.trim();
+      setTimeout(async function(){
+        try{
+          var r=null;
+          if(typeof rpc==='function') r=await rpc('pb_track_order',{p_number:number,p_phone:phone});
+          if(!r) return;
+          var updates=Array.isArray(r.tracking_updates)?r.tracking_updates.slice():[];
+          updates.sort(function(a,b){return new Date(b.at||b.created_at||0)-new Date(a.at||a.created_at||0);});
+          if(!updates.length) updates=[{status:r.status||'Pending',note:'Order placed',at:r.created_at}];
+          var host=document.getElementById('trackResult')||f.parentNode;
+          var old=document.getElementById('pbTrackCard'); if(old) old.remove();
+          var card=document.createElement('div'); card.className='pb-track-card'; card.id='pbTrackCard';
+          card.innerHTML='<h3>🚚 Track Updates</h3><div class="pb-timeline">'+updates.map(function(u,i){return '<div class="pb-tl-item'+(i===0?' latest':'')+'"><span class="pb-tl-dot"></span><div class="pb-tl-status">'+escHtml(u.status||'Update')+'</div><div class="pb-tl-meta">'+fmtDate(u.at||u.created_at)+(u.location?' · 📍 '+escHtml(u.location):'')+'</div>'+(u.note?'<div class="pb-tl-note">'+escHtml(u.note)+'</div>':'')+'</div>';}).join('')+'</div>';
+          host.appendChild(card);
+        }catch(err){}
+      },900);
+    }catch(err){}
+  },true);
+})();
