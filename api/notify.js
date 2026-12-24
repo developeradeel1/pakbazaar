@@ -30,7 +30,7 @@ function buildText(type, d) {
     var name = d.customer_name || d.name || cust.name;
     if (name) lines.push('*Name:* ' + clean(name, 120));
     var phone = d.phone || cust.phone;
-    if (phone) lines.push('*Phone:* ' + clean(phone, 40));
+    if (phone) { var digits = String(phone).replace(/\D/g, ''); if (digits.indexOf('0') === 0) digits = '92' + digits.slice(1); lines.push('', '*Phone:* +' + digits); lines.push('*WhatsApp:* https://wa.me/' + digits, ''); }
     var email = d.email || cust.email;
     if (email) lines.push('*Email:* ' + clean(email, 120));
     var addr = [clean(d.address || cust.address, 200), clean(d.city || cust.city, 80), clean(d.postal || d.postal_code || cust.postal, 20)].filter(Boolean).join(', ');
