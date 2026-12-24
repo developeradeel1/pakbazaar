@@ -845,3 +845,69 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     return p;
   };
 })();
+
+/* WhatsApp notify direct contact submit + new order poll (debug fix) */
+(function(){
+  if(window.__pbWhatsAppDirect) return; window.__pbWhatsAppDirect = true;
+  function notify(type, data){
+    try{ fetch('/api/notify', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({type:type, data:data||{}}), keepalive:true}).catch(function(){}); }catch(e){}
+  }
+  var lastContact = '';
+  document.addEventListener('submit', function(e){
+    try{
+      var f = e.target; if(!f || !f.querySelector) return;
+      var msgEl = f.querySelector('textarea');
+      if(!msgEl || !/contact/i.test(location.pathname)) return;
+      function val(sel){ var el = f.querySelector(sel); return el ? el.value.trim() : ''; }
+      var data = {
+        name: val('input[name="name"], input[id*="name" i], input[placeholder*="name" i]'),
+        email: val('input[type="email"], input[name="email"]'),
+        phone: val('input[type="tel"], input[name="phone"], input[placeholder*="phone" i]'),
+        subject: val('input[name="subject"], input[placeholder*="subject" i]'),
+        message: msgEl.value.trim()
+      };
+      var key = data.email + '|' + data.message;
+      if(!data.message || key === lastContact) return;
+      lastContact = key;
+      notify('contact', data);
+    }catch(err){}
+  }, true);
+  var seenOrders = null;
+  setInterval(function(){
+    try{
+      var orders = JSON.parse(localStorage.pb_orders || '[]');
+      var ids = orders.map(function(o){ return o.id || o.order_number; }).filter(Boolean);
+      if(seenOrders === null){ seenOrders = ids; return; }
+      orders.forEach(function(o){
+        var id = o.id || o.order_number;
+        if(id && seenOrders.indexOf(id) === -1){
+          seenOrders.push(id);
+          var cust = o.customer || {};
+          notify('order', {order_number:id, customer_name:cust.name||o.customer_name||'', phone:cust.phone||o.phone||'', email:cust.email||o.email||'', address:cust.address||o.address||'', city:cust.city||o.city||'', payment_method:o.payment||o.payment_method||'cod', total:o.total, items:o.items, coupon_code:o.coupon||o.coupon_code||''});
+        }
+      });
+    }catch(e){}
+  }, 2000);
+})();
+/* Send Message spinner tick animation (same as store buttons) */
+(function(){
+  if(window.__pbSendAnim) return; window.__pbSendAnim = true;
+  var st = document.createElement('style');
+  st.textContent = '.pb-send-spin{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:pbSendSpin .7s linear infinite;vertical-align:-3px;margin-right:8px}@keyframes pbSendSpin{to{transform:rotate(360deg)}}.pb-send-tick{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#fff;color:#15803d;font-weight:900;font-size:13px;vertical-align:-4px;margin-right:8px;animation:pbSendTick .45s cubic-bezier(.2,1.6,.4,1)}@keyframes pbSendTick{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.25)}100%{transform:scale(1);opacity:1}}';
+  document.head.appendChild(st);
+  document.addEventListener('submit', function(e){
+    try{
+      var f = e.target; if(!f || !/contact/i.test(location.pathname)) return;
+      var btn = f.querySelector('button[type="submit"], button:not([type]), input[type="submit"]');
+      if(!btn || btn.dataset.pbSending) return;
+      btn.dataset.pbSending = '1';
+      var original = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span class="pb-send-spin"></span>Sending...';
+      setTimeout(function(){
+        btn.innerHTML = '<span class="pb-send-tick">✓</span>Message Sent';
+        setTimeout(function(){ btn.innerHTML = original; btn.disabled = false; delete btn.dataset.pbSending; }, 2200);
+      }, 900);
+    }catch(err){}
+  }, true);
+})();
