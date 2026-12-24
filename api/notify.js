@@ -86,7 +86,7 @@ module.exports = async function handler(req, res) {
   var data = body.data && typeof body.data === 'object' ? body.data : {};
   var text = buildText(type, data);
   if (!text) return res.status(400).json({ ok: false, error: 'Unknown notification type.' });
-  var dedupeKey = type + '|' + text;
+  var dedupeKey = type + '|' + (type === 'order' ? clean(data.order_number || data.orderNumber || data.id, 80) || text : text);
   global.__pbWaSeen = global.__pbWaSeen || {};
   var now = Date.now();
   if (global.__pbWaSeen[dedupeKey] && now - global.__pbWaSeen[dedupeKey] < 300000) return res.status(200).json({ ok: true, duplicate: true });
