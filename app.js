@@ -943,3 +943,20 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     }catch(err){}
   },true);
 })();
+
+/* Track timeline direct fetch fix */
+(function(){if(window.__pbTrackFix||!/track-order/i.test(location.pathname))return;window.__pbTrackFix=true;
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function fmt(v){var d=new Date(v);return isNaN(d)?esc(v||''):d.toLocaleString('en-PK',{dateStyle:'medium',timeStyle:'short'});}
+async function show(){try{var inputs=document.querySelectorAll('main input, form input, input');var vals=[];inputs.forEach(function(i){if(i.value&&i.value.trim())vals.push(i.value.trim());});if(vals.length<2)return;var number=vals[0],phone=vals[1];
+var res=await fetch(SB_URL+'/rest/v1/rpc/pb_track_order',{method:'POST',headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_number:number,p_phone:phone})});
+var r=await res.json();if(Array.isArray(r))r=r[0];if(r&&r.data)r=r.data;if(!r||r.error)return;
+var updates=Array.isArray(r.tracking_updates)?r.tracking_updates.slice():[];updates.sort(function(a,b){return new Date(b.at||b.created_at||0)-new Date(a.at||a.created_at||0);});
+if(!updates.length)updates=[{status:r.status||'Pending',note:'Order placed',at:r.created_at}];
+var old=document.getElementById('pbTrackCard');if(old)old.remove();
+var card=document.createElement('div');card.className='pb-track-card';card.id='pbTrackCard';card.style.cssText='clear:both;width:100%;max-width:760px;margin:18px auto;text-align:left';
+card.innerHTML='<h3>🚚 Track Updates</h3><div class="pb-timeline">'+updates.map(function(u,i){return '<div class="pb-tl-item'+(i===0?' latest':'')+'"><span class="pb-tl-dot"></span><div class="pb-tl-body"><div class="pb-tl-status">'+esc(u.status||'Update')+'</div><div class="pb-tl-meta">'+esc([fmt(u.at||u.created_at),u.location].filter(Boolean).join(' · '))+'</div>'+(u.note?'<div class="pb-tl-note">'+esc(u.note)+'</div>':'')+'</div></div>';}).join('')+'</div>';
+var host=document.getElementById('trackResult');if(!host){var hs=document.querySelectorAll('h2,h3');for(var j=0;j<hs.length;j++){if(/Order\s+PB/i.test(hs[j].textContent)){host=hs[j].parentNode;break;}}}
+(host||document.querySelector('main')||document.body).appendChild(card);}catch(e){}}
+document.addEventListener('click',function(e){if(e.target&&/Track Order/i.test(e.target.textContent||''))setTimeout(show,700);},true);
+document.addEventListener('submit',function(){setTimeout(show,700);},true);})();
