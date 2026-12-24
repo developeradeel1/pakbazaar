@@ -44,7 +44,7 @@ module.exports = async function handler(req, res) {
   var body = req.body || {};
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }
   var text = buildText(clean(body.type, 20), body.data && typeof body.data === 'object' ? body.data : {});
-  if (!text) return res.status(400).json({ ok: false, error: 'Unknown notification type.' });
+  if (!text) return res.status(400).json({ ok: false, error: 'Unknown notification type.' });   var dedupeKey = clean(body.type, 20) + '|' + text;   global.__pbWaSeen = global.__pbWaSeen || {};   var now = Date.now();   if (global.__pbWaSeen[dedupeKey] && now - global.__pbWaSeen[dedupeKey] < 300000) return res.status(200).json({ ok: true, duplicate: true });   global.__pbWaSeen[dedupeKey] = now;
   var apiUrl = process.env.WHATSAPP_API_URL || 'https://api.whatsapp.com/agent/v1/messages';
   var userId = process.env.WHATSAPP_USER_ID || 'user:189649196679260';
   try {
