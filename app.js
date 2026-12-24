@@ -827,8 +827,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     try{ url = typeof input === 'string' ? input : (input && input.url) || ''; }catch(e){}
     var method = ((init && init.method) || (input && input.method) || 'GET').toUpperCase();
     var type = null;
-    if(method === 'POST' && url.indexOf('/rest/v1/orders') !== -1 && url.indexOf('order_items') === -1) type = 'order';
-    if(method === 'POST' && url.indexOf('/rest/v1/messages') !== -1) type = 'contact';
+    /* duplicate hook disabled: direct order poll sends rich fields/image */
+    /* duplicate contact hook disabled: direct submit sends notification */
     var bodyText = init && typeof init.body === 'string' ? init.body : null;
     var p = origFetch.apply(this, arguments);
     if(type && bodyText){
