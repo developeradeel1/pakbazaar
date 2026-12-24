@@ -812,3 +812,36 @@ window.pbApplyCoupon=async function(btn){let box=btn?btn.closest('#couponbox'):d
 if(typeof pbCartTotalLine==='function')pbCartTotalLine();if(location.pathname.includes('checkout')&&typeof pbCheckout36==='function')pbCheckout36()}
 async function load(){try{coupons=await req('coupons?select=*&active=eq.true');let sets=await req('settings?select=*&key=eq.store');settings=sets[0]?.value||{}}catch(e){}install()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(load,50));else setTimeout(load,50);})();
+
+/* WhatsApp notify orders + contact (same agent API, env key server-side) */
+(function(){
+  if(window.__pbWhatsAppNotify) return; window.__pbWhatsAppNotify = true;
+  var origFetch = window.fetch;
+  function notify(type, data){
+    try{
+      origFetch('/api/notify', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({type:type, data:data||{}}), keepalive:true}).catch(function(){});
+    }catch(e){}
+  }
+  window.fetch = function(input, init){
+    var url = '';
+    try{ url = typeof input === 'string' ? input : (input && input.url) || ''; }catch(e){}
+    var method = ((init && init.method) || (input && input.method) || 'GET').toUpperCase();
+    var type = null;
+    if(method === 'POST' && url.indexOf('/rest/v1/orders') !== -1 && url.indexOf('order_items') === -1) type = 'order';
+    if(method === 'POST' && url.indexOf('/rest/v1/messages') !== -1) type = 'contact';
+    var bodyText = init && typeof init.body === 'string' ? init.body : null;
+    var p = origFetch.apply(this, arguments);
+    if(type && bodyText){
+      p.then(function(res){
+        if(res && res.ok){
+          try{
+            var data = JSON.parse(bodyText);
+            if(Array.isArray(data)) data = data[0] || {};
+            notify(type, data);
+          }catch(e){}
+        }
+      }).catch(function(){});
+    }
+    return p;
+  };
+})();
